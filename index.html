@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>English Island（英検5級）共有版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eaf7ff;--bg2:#fff8dc;--card:#ffffff;--ink:#20303a;--muted:#5b6b73;--line:#d7e8ee;--green:#1f9d63;--green2:#157347;--coral:#ff6b4a;--yellow:#ffc93c;--sky:#2aa9e0;--soft:#eefaf3;--shadow:0 6px 20px rgba(32,48,58,.10);--radius:18px}
+@media(prefers-color-scheme:dark){:root{--bg:#12242e;--bg2:#1a2e26;--card:#1c333f;--ink:#eef7f9;--muted:#a9bfc7;--line:#2e4a56;--soft:#1e3d32;--shadow:0 6px 20px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}body{margin:0;font-family:"M PLUS Rounded 1c",system-ui,sans-serif;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);color:var(--ink);line-height:1.6}
+button,input,textarea,select{min-height:44px;font:inherit}button{cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 96px}
+.topbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+.coins{display:flex;gap:8px;flex-wrap:wrap}.pill{background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:800;box-shadow:var(--shadow);font-size:15px}
+h1{font-size:28px;line-height:1.25;margin:6px 0 8px;font-weight:800}h2{font-size:21px;margin:0 0 8px}h3{font-size:17px;margin:0 0 6px}
+p{margin:6px 0}.small{font-size:13px;color:var(--muted)}.lead{font-size:16px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.grid2{grid-template-columns:1fr 1fr}}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}@media(max-width:560px){.grid3{grid-template-columns:1fr 1fr}}
+.partner-btn,.cat-btn,.food-btn{width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;transition:.15s}
+.partner-btn:hover,.cat-btn:hover,.food-btn:hover{border-color:var(--green);transform:translateY(-1px)}
+.partner-btn.selected{border-color:var(--coral);background:#fff3ef}
+.big-emoji{font-size:52px;line-height:1;display:block;text-align:center;margin:6px 0}
+.partner-hero{text-align:center;padding:10px 0 4px}.partner-hero .big-emoji{font-size:92px}
+.partner-hero.baby .big-emoji{font-size:64px}.partner-hero.child .big-emoji{font-size:84px}.partner-hero.adult .big-emoji{font-size:104px}
+@keyframes bounce{0%,100%{transform:translateY(0)}30%{transform:translateY(-14px) scale(1.05)}60%{transform:translateY(2px)}}
+.eating{animation:bounce .7s ease 2}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;border:none;padding:11px 20px;font-weight:800;text-decoration:none}
+.btn-primary{background:var(--green);color:#fff}.btn-primary:hover{background:var(--green2)}
+.btn-coral{background:var(--coral);color:#fff}.btn-sky{background:var(--sky);color:#fff}
+.btn-ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-block{width:100%}
+input[type=text]{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);color:var(--ink)}
+textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--ink);min-height:90px;word-break:break-all}
+.progress{height:14px;background:var(--line);border-radius:999px;overflow:hidden}.progress>div{height:100%;background:var(--green);transition:width .4s}
+.choices{display:grid;gap:10px;margin-top:12px}
+.choice{width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:13px 15px;font-weight:700;font-size:17px}
+.choice.correct{border-color:var(--green);background:var(--soft)}
+.choice.wrong{border-color:var(--coral);background:#ffe9e3}
+.feedback{border-radius:14px;padding:12px 14px;margin-top:12px;font-weight:700;display:none}
+.feedback.ok{display:block;background:var(--soft);border:1.5px solid var(--green)}
+.feedback.ng{display:block;background:#ffe9e3;border:1.5px solid var(--coral)}
+.passage{background:var(--bg);border-radius:12px;padding:12px 14px;font-size:17px;margin-bottom:8px;white-space:pre-line}
+.qtext{font-size:20px;font-weight:800;line-height:1.5}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1.5px solid var(--line);z-index:20}
+.nav-inner{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.nav button{background:none;border:none;padding:10px 4px 12px;font-weight:800;font-size:13px;color:var(--muted);border-radius:0}
+.nav button.active{color:var(--green2)}
+.nav .ico{display:block;font-size:21px;line-height:1.2}
+.screen{display:none}.screen.active{display:block}
+.tag{display:inline-block;background:var(--yellow);color:#4a3500;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-size:12px}
+.notice{background:#fff3cd;border:1.5px solid #e6c200;color:#4a3a00;border-radius:14px;padding:12px 14px;font-size:14px}
+@media(prefers-color-scheme:dark){.notice{background:#3a3312;color:#ffe98a;border-color:#6b5d12}.choice.wrong,.feedback.ng{background:#4a2a22}}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}.kv:last-child{border-bottom:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ===== Setup ===== -->
+<section id="screen-setup" class="screen active">
+  <span class="tag">英検5級 ・ リンク共有版（手動コード引き継ぎ）</span>
+  <h1>English Island へ ようこそ！</h1>
+  <div class="notice" style="margin-bottom:12px"><strong>共有の仕組みについて：</strong>このページはリンクで開いて遊べる版です。進行データの自動クラウド同期は含まれていません。別の端末で続きを遊ぶときは、「きろく」画面のバックアップコードをコピーして引き継いでください。</div>
+  <p class="lead">あいぼうを えらんで、えいごの もんだいに こたえよう。コインを あつめて ごはんを あげると、あいぼうが 大きく なるよ。</p>
+  <p class="small">5級は 英検の いちばん はじめの きゅう。be動詞・かんたんな たんご・あいさつが 中心だよ。</p>
+
+  <div class="card">
+    <h2>① あいぼうを えらんでね</h2>
+    <p class="small">いっしょに がんばる おともだちだよ。</p>
+    <div class="grid3" id="partnerGrid"></div>
+  </div>
+  <div class="card">
+    <h2>② なまえを つけてね</h2>
+    <input type="text" id="nameInput" placeholder="れい：モコ" maxlength="12"/>
+    <div style="height:12px"></div>
+    <button class="btn btn-primary btn-block" id="startBtn">ぼうけん スタート！</button>
+    <p class="small" id="setupMsg" style="color:var(--coral);font-weight:700"></p>
+  </div>
+  <div class="card">
+    <h2>すでに あそんだことが ある人へ</h2>
+    <p class="small">家族から もらった「バックアップコード」が あれば、つづきから あそべます。下の「きろく」画面と 同じ 仕組みです。コードを はりつけてください。</p>
+    <textarea id="importSetup" placeholder="バックアップコードを ここに はりつけ"></textarea>
+    <div style="height:8px"></div>
+    <button class="btn btn-ghost btn-block" id="importSetupBtn">コードから つづきを よみこむ</button>
+  </div>
+</section>
+
+<!-- ===== Main app ===== -->
+<div id="app" style="display:none">
+  <div class="topbar">
+    <div class="coins">
+      <span class="pill">🪙 <span id="coinLabel">0</span> コイン</span>
+      <span class="pill">⭐ <span id="expLabel">0</span> EXP</span>
+    </div>
+    <span class="pill" id="stageLabel">あかちゃん</span>
+  </div>
+
+  <!-- Home -->
+  <section id="screen-home" class="screen active">
+    <div class="card">
+      <div class="partner-hero baby" id="partnerHero">
+        <span class="big-emoji" id="heroEmoji">🐱</span>
+        <h2 id="heroName" style="margin-top:4px">モコ</h2>
+        <p class="small" id="heroMsg">いっしょに えいごを がんばろう！</p>
+      </div>
+      <div class="kv"><span>つぎの せいちょうまで</span><strong id="nextLabel">あと 100 EXP</strong></div>
+      <div style="height:8px"></div>
+      <div class="progress"><div id="expBar" style="width:0%"></div></div>
+      <p class="small">もんだいに こたえると コイン、ごはんを あげると EXP（けいけんち）が たまるよ。EXP 100で「こども」、300で「おとな」に なるよ。</p>
+      <button class="btn btn-primary btn-block" onclick="showScreen('quiz')">もんだいに ちょうせんする →</button>
+    </div>
+    <div class="card">
+      <h3>きょうの すすめ方</h3>
+      <p>1. 好きな カテゴリを えらんで 5もん 解く<br>2. コインが たまったら ショップで ごはんを 買う<br>3. あいぼうに あげて 育てよう</p>
+      <p class="small">まちがえた もんだいは「まちがい ふくしゅう」に たまります。くりかえし 解くと 覚えやすいよ。</p>
+    </div>
+  </section>
+
+  <!-- Quiz select -->
+  <section id="screen-quiz" class="screen">
+    <h1 style="font-size:24px">どの もんだいに する？</h1>
+    <p class="small">1回 5もん ・ せいかい 1もんに つき 10コイン</p>
+    <div class="grid2" id="catGrid"></div>
+    <div class="card" style="margin-top:12px">
+      <h3>まちがい ふくしゅう</h3>
+      <p class="small">まちがえた もんだい： <strong id="mistakeCount">0</strong> もん</p>
+      <button class="btn btn-coral btn-block" id="reviewBtn">ふくしゅうを はじめる</button>
+    </div>
+  </section>
+
+  <!-- Play -->
+  <section id="screen-play" class="screen">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <span class="tag" id="playCat">たんご</span>
+        <span class="small"><span id="playStep">1</span> / <span id="playTotal">5</span> もんめ ・ スコア <strong id="playScore">0</strong></span>
+      </div>
+      <div style="height:10px"></div>
+      <div class="progress"><div id="playBar" style="width:0%"></div></div>
+      <div style="height:14px"></div>
+      <div id="passageBox"></div>
+      <p class="qtext" id="qText"></p>
+      <div id="listenBox" style="display:none;margin-top:8px">
+        <button class="btn btn-sky" id="speakBtn">🔊 おとを きく</button>
+        <p class="small">ボタンを おすと 英文が よみあげられます。何回でも きけるよ。</p>
+      </div>
+      <div class="choices" id="choicesBox"></div>
+      <div class="feedback" id="feedbackBox"></div>
+      <div style="height:12px"></div>
+      <button class="btn btn-primary btn-block" id="nextBtn" style="display:none">つぎへ →</button>
+      <button class="btn btn-ghost btn-block" onclick="quitQuiz()" style="margin-top:8px">やめる</button>
+    </div>
+  </section>
+
+  <!-- Result -->
+  <section id="screen-result" class="screen">
+    <div class="card" style="text-align:center">
+      <span class="big-emoji" id="resultEmoji">🎉</span>
+      <h2 id="resultTitle">おつかれさま！</h2>
+      <p id="resultText" style="font-size:17px;font-weight:700"></p>
+      <p class="small" id="resultSub"></p>
+      <button class="btn btn-primary btn-block" onclick="showScreen('quiz')">もういちど もんだいを えらぶ</button>
+      <div style="height:8px"></div>
+      <button class="btn btn-ghost btn-block" onclick="showScreen('home')">ホームへ もどる</button>
+    </div>
+  </section>
+
+  <!-- Shop -->
+  <section id="screen-shop" class="screen">
+    <h1 style="font-size:24px">ショップ</h1>
+    <p class="small">コインで ごはんを 買って、あいぼうに あげよう。あげるたび EXPが たまるよ。</p>
+    <div class="grid2" id="shopGrid"></div>
+    <p class="small" id="shopMsg" style="font-weight:700"></p>
+  </section>
+
+  <!-- Record / Parent -->
+  <section id="screen-record" class="screen">
+    <h1 style="font-size:24px">学習の きろく（保護者向け）</h1>
+    <div class="card">
+      <h3>これまでの 成績</h3>
+      <div id="statsBox"></div>
+    </div>
+    <div class="card">
+      <h3>カテゴリ別 正答率</h3>
+      <div id="catStatsBox"></div>
+    </div>
+    <div class="card">
+      <h3>家族で データを 共有する（バックアップコード）</h3>
+      <p class="small">この共有版は、開いた端末ごとに その場で遊ぶ仕組みです。妻のスマホと ご自身の端末で「同じ続き」にするには、下のコードを コピーして 相手の端末の「コードから読み込む」に 貼り付けてください。これが いちばん 確実な 引き継ぎ方法です。</p>
+      <div class="notice">GitHub Pagesに このページを置いても、保存先は 端末ごとに分かれます。GitHubは「ページを置く場所」であって、家族共通の保存場所にはなりません。共通保存にしたい場合は Firebase等の クラウド保存を 別途つなぐ必要があります（この共有版には 含まれていません）。</div>
+      <div style="height:10px"></div>
+      <button class="btn btn-primary btn-block" id="exportBtn">バックアップコードを 作る</button>
+      <div style="height:8px"></div>
+      <textarea id="exportBox" readonly placeholder="ここに コードが 表示されます"></textarea>
+      <div style="height:8px"></div>
+      <button class="btn btn-ghost btn-block" id="copyBtn">コードを コピーする</button>
+      <p class="small" id="copyMsg"></p>
+      <hr style="border:none;border-top:1px solid var(--line);margin:16px 0">
+      <h3>コードから 読み込む</h3>
+      <textarea id="importBox" placeholder="もらった コードを ここに はりつけ"></textarea>
+      <div style="height:8px"></div>
+      <button class="btn btn-coral btn-block" id="importBtn">この コードで つづきから 遊ぶ</button>
+      <p class="small" id="importMsg"></p>
+    </div>
+    <div class="card">
+      <h3>最初から やりなおす</h3>
+      <p class="small">あいぼう・コイン・記録を すべて消して 最初に戻ります。</p>
+      <button class="btn btn-ghost btn-block" id="resetBtn">リセットする</button>
+    </div>
+    <div class="card">
+      <h3>英検5級について</h3>
+      <p class="small">英検5級は 中学初級程度。目安語彙は 約600語で、be動詞・一般動詞の現在形・can・命令文・疑問詞などが 中心です。本ページの問題は その範囲に合わせて 作っています。本番形式の 過去問ではありません。</p>
+    </div>
+  </section>
+</div>
+</div>
+
+<nav class="nav" id="bottomNav" style="display:none"><div class="nav-inner">
+  <button data-nav="home" class="active"><span class="ico">🏝️</span>ホーム</button>
+  <button data-nav="quiz"><span class="ico">✏️</span>もんだい</button>
+  <button data-nav="shop"><span class="ico">🛒</span>ショップ</button>
+  <button data-nav="record"><span class="ico">📊</span>きろく</button>
+</div></nav>
+
+<script>
+var PARTNERS=[
+ {id:'neko',emoji:'🐱',name:'ねこ',desc:'げんきで 好奇心いっぱい'},
+ {id:'usagi',emoji:'🐰',name:'うさぎ',desc:'やさしくて 耳が じまん'},
+ {id:'inu',emoji:'🐶',name:'いぬ',desc:'あかるくて 忠実な 友だち'},
+ {id:'pengin',emoji:'🐧',name:'ペンギン',desc:'のんびり屋で がんばり屋'},
+ {id:'panda',emoji:'🐼',name:'パンダ',desc:'おっとり マイペース'},
+ {id:'dragon',emoji:'🐲',name:'ドラゴン',desc:'特別な 力を 秘めている'}
+];
+var FOODS=[
+ {emoji:'🍌',name:'バナナ',price:10,exp:10},{emoji:'🍎',name:'りんご',price:10,exp:10},
+ {emoji:'🍓',name:'いちご',price:20,exp:20},{emoji:'🍙',name:'おにぎり',price:20,exp:20},
+ {emoji:'🍪',name:'クッキー',price:15,exp:15},{emoji:'🍰',name:'ケーキ',price:30,exp:35}
+];
+var CATS=[
+ {id:'tango',label:'たんご',icon:'🔤',desc:'英単語の 意味を あてよう'},
+ {id:'bunpou',label:'ぶんぽう',icon:'📝',desc:'（　）に 入る 言葉'},
+ {id:'kaiwa',label:'かいわ',icon:'💬',desc:'会話の こたえ方'},
+ {id:'narabe',label:'ならべかえ',icon:'🔀',desc:'正しい 英文を 選ぼう'},
+ {id:'chobun',label:'ちょうぶん',icon:'📖',desc:'短い文を 読んで 答えよう'},
+ {id:'listening',label:'リスニング',icon:'🎧',desc:'音を 聞いて 答えよう'}
+];
+var Q={
+tango:[
+ {q:'"dog" の 意味は？',c:['いぬ','ねこ','とり','さかな'],a:0,ex:'dog は「いぬ」だよ。'},
+ {q:'"apple" の 意味は？',c:['みかん','りんご','バナナ','ぶどう'],a:1,ex:'apple は「りんご」。'},
+ {q:'"school" の 意味は？',c:['びょういん','えき','がっこう','こうえん'],a:2,ex:'school は「がっこう」。'},
+ {q:'"happy" の 意味は？',c:['かなしい','つかれた','おなかがすいた','うれしい'],a:3,ex:'happy は「うれしい」。'},
+ {q:'"run" の 意味は？',c:['はしる','およぐ','とぶ','ねる'],a:0,ex:'run は「はしる」。'},
+ {q:'"book" の 意味は？',c:['ノート','ほん','えんぴつ','つくえ'],a:1,ex:'book は「ほん」。'},
+ {q:'"morning" の 意味は？',c:['よる','ひる','あさ','ゆうがた'],a:2,ex:'morning は「あさ」。Good morning! は「おはよう」。'},
+ {q:'"friend" の 意味は？',c:['せんせい','かぞく','がくせい','ともだち'],a:3,ex:'friend は「ともだち」。'},
+ {q:'"eat" の 意味は？',c:['たべる','のむ','みる','きく'],a:0,ex:'eat は「たべる」。'},
+ {q:'"blue" の 意味は？',c:['あか','あお','きいろ','みどり'],a:1,ex:'blue は「あお」。'},
+ {q:'"cat" の 意味は？',c:['いぬ','うま','ねこ','ぶた'],a:2,ex:'cat は「ねこ」。'},
+ {q:'"Sunday" の 意味は？',c:['げつようび','きんようび','どようび','にちようび'],a:3,ex:'Sunday は「にちようび」。'}
+],
+bunpou:[
+ {q:'I ___ a student.',c:['am','is','are','be'],a:0,ex:'I の あとは am を 使うよ。I am a student.'},
+ {q:'She ___ my sister.',c:['am','is','are','do'],a:1,ex:'She は 三人称単数だから is。'},
+ {q:'They ___ friends.',c:['is','am','are','does'],a:2,ex:'They の あとは are。'},
+ {q:'This is ___ pen. （わたしの）',c:['I','me','my','mine'],a:2,ex:'名詞の 前は my（わたしの）。'},
+ {q:'Do you like music? — Yes, I ___.',c:['am','do','is','does'],a:1,ex:'Do で 聞かれたら do で 答えるよ。'},
+ {q:'He can ___ very fast.',c:['runs','ran','run','running'],a:2,ex:'can の あとは 動詞の 原形 run。'},
+ {q:"Let's ___ soccer.",c:['play','plays','played','playing'],a:0,ex:"Let's の あとは 動詞の 原形。"},
+ {q:'___ is this? — It is a book.',c:['Who','What','When','Where'],a:1,ex:'「これは 何？」は What is this?'},
+ {q:'I ___ breakfast at seven.',c:['eat','eats','eating','ate yesterday'],a:0,ex:'I の あとの 一般動詞は 原形 eat。'},
+ {q:'My father ___ a teacher.',c:['am','are','is','do'],a:2,ex:'My father は She/He と 同じで is。'},
+ {q:'Please ___ quiet.',c:['is','are','be','am'],a:2,ex:'命令文は Be quiet.（静かにして）'},
+ {q:'___ you speak English?',c:['Does','Is','Can','Are'],a:2,ex:'「〜できますか」は Can you 〜?'}
+],
+kaiwa:[
+ {q:'Hello! への こたえは？',c:['Hi!','Goodbye.','Thank you.','Sorry.'],a:0,ex:'あいさつには Hi! / Hello! と 返そう。'},
+ {q:'Thank you. への こたえは？',c:["I'm fine.","You're welcome.",'See you.','Yes, I do.'],a:1,ex:"You're welcome. は「どういたしまして」。"},
+ {q:'How are you? への こたえは？',c:['I am Yuki.',"I'm twelve.", "I'm fine, thank you.",'It is Monday.'],a:2,ex:'調子を 聞かれたら I\'m fine. と 答えるよ。'},
+ {q:"What's your name? への こたえは？",c:['I am fine.','I like dogs.',"I'm Sora.",'Yes, I am.'],a:2,ex:'名前を 聞かれたら I\'m 〜. と 答えよう。'},
+ {q:'See you tomorrow! への こたえは？',c:['Thank you.','See you!','Welcome.','Here you are.'],a:1,ex:'See you! は「またね！」。'},
+ {q:'Here you are. は どんなとき？',c:['物を わたすとき','あやまるとき','ねむいとき','自己紹介のとき'],a:0,ex:'Here you are. は「はい、どうぞ」。'},
+ {q:'I am sorry. への こたえは？',c:["That's OK.",'You are welcome.','Good night.','Me too.'],a:0,ex:"That's OK. は「大丈夫だよ」。"},
+ {q:'Good night. は どんなとき？',c:['朝の あいさつ','寝る前の あいさつ','昼の あいさつ','別れの あいさつ（昼）'],a:1,ex:'Good night. は 寝る前に 言うよ。朝は Good morning.'},
+ {q:'Nice to meet you. への こたえは？',c:['Nice to meet you, too.','I am fine.','See you.','Good night.'],a:0,ex:'Nice to meet you, too. は「こちらこそ はじめまして」。'},
+ {q:'How old are you? への こたえは？',c:['I am from Japan.',"I'm eleven.",'I am a student.','I like soccer.'],a:1,ex:'年齢を 聞かれたら I\'m 〜 (years old).'}
+],
+narabe:[
+ {q:'正しい文は どれ？「わたしは ゆうき です」',c:['I Yuki am.','Am I Yuki.','I am Yuki.','Yuki am I.'],a:2,ex:'I am Yuki. が 正しい 順番だよ。'},
+ {q:'正しい文は どれ？「これは ねこ です」',c:['This a cat is.','This is a cat.','Is this a cat.','A cat this is.'],a:1,ex:'This is a cat.'},
+ {q:'正しい文は どれ？「彼は サッカーが 好きです」',c:['He soccer likes.','Likes he soccer.','He likes soccer.','Soccer he likes is.'],a:2,ex:'He likes soccer.（主語＋動詞＋目的語）'},
+ {q:'正しい文は どれ？「あなたは 学生ですか」',c:['You are student a?','Are you a student?','Student are you a?','Do a student you?'],a:1,ex:'疑問文は Are you 〜? の 順番。'},
+ {q:'正しい文は どれ？「わたしは 毎日 学校へ 行きます」',c:['I go to school every day.','I to school go every day.','Go I to school every day.','Every day school I go.'],a:0,ex:'I go to school every day.'},
+ {q:'正しい文は どれ？「彼女は ピアノが 弾けます」',c:['She can the piano play.','She can play the piano.','Can she play piano the.','She play can the piano.'],a:1,ex:'can の あとは 動詞の原形：can play'},
+ {q:'正しい文は どれ？「これは わたしの 本です」',c:['This is my book.','This my is book.','My this is book.','Book my is this.'],a:0,ex:'This is my book.'},
+ {q:'正しい文は どれ？「ドアを 開けてください」',c:['Open please the door.','Please open the door.','The door please open is.','Door open please you.'],a:1,ex:'Please open the door.'}
+],
+chobun:[
+ {p:'My name is Hana. I am ten years old. I like dogs. I have a small dog. His name is Momo.',q:'Hana は 何歳ですか？',c:['9歳','10歳','11歳','12歳'],a:1,ex:'I am ten years old. と 書いてあるよ。'},
+ {p:'My name is Hana. I am ten years old. I like dogs. I have a small dog. His name is Momo.',q:'Hana の 犬の 名前は？',c:['Hana','Pochi','Momo','Sora'],a:2,ex:'His name is Momo.'},
+ {p:'Ken goes to school by bus. He likes English. After school, he plays soccer with his friends.',q:'Ken は どうやって 学校へ 行きますか？',c:['歩いて','自転車で','バスで','電車で'],a:2,ex:'by bus は「バスで」。'},
+ {p:'Ken goes to school by bus. He likes English. After school, he plays soccer with his friends.',q:'放課後 Ken は 何を しますか？',c:['ピアノを弾く','サッカーをする','本を読む','泳ぐ'],a:1,ex:'he plays soccer とあるよ。'},
+ {p:'Today is Sunday. Yui is at home. She reads a book and listens to music. She is happy.',q:'今日は 何曜日ですか？',c:['土曜日','日曜日','月曜日','金曜日'],a:1,ex:'Today is Sunday.'},
+ {p:'Today is Sunday. Yui is at home. She reads a book and listens to music. She is happy.',q:'Yui は どこに いますか？',c:['学校','公園','家','駅'],a:2,ex:'She is at home.（家にいる）'}
+],
+listening:[
+ {audio:'I am a student.',q:'聞こえた文の 意味は？',c:['わたしは 学生です','わたしは 先生です','彼は 学生です','わたしは 医者です'],a:0,ex:'I am a student. = わたしは学生です。'},
+ {audio:'This is my book.',q:'聞こえた文の 意味は？',c:['あれは あなたの本です','これは わたしの本です','これは わたしのペンです','彼は 本を持っています'],a:1,ex:'This is my book.'},
+ {audio:'I like apples.',q:'聞こえた文の 意味は？',c:['わたしは バナナが好きです','彼は りんごが好きです','わたしは りんごが好きです','わたしは りんごを食べます'],a:2,ex:'I like apples.'},
+ {audio:'Good morning.',q:'聞こえた あいさつは どんなとき？',c:['夜 寝る前','昼ごはんのとき','別れるとき','朝'],a:3,ex:'Good morning. は 朝のあいさつ。'},
+ {audio:'Can you swim?',q:'聞こえた文の 意味は？',c:['あなたは 泳げますか','あなたは 走れますか','彼は 泳げますか','泳ぎたいですか'],a:0,ex:'Can you swim? = 泳げますか？'},
+ {audio:'She is my friend.',q:'聞こえた文の 意味は？',c:['彼は わたしの友だちです','彼女は わたしの友だちです','彼女は わたしの姉です','わたしは 彼女の友だちです'],a:1,ex:'She is my friend.'},
+ {audio:'Open the door, please.',q:'聞こえた文の 意味は？',c:['窓を閉めてください','ドアを閉めてください','ドアを開けてください','座ってください'],a:2,ex:'Open the door, please.'},
+ {audio:'Thank you very much.',q:'聞こえた文の 意味は？',c:['すみません','どういたしまして','さようなら','ありがとうございます'],a:3,ex:'Thank you very much. = 本当にありがとう。'}
+]
+};
+
+var state=null;
+function defaultState(){return{partner:null,name:'',coins:0,exp:0,total:0,correct:0,byCat:{},mistakes:[],history:[]};}
+state=defaultState();
+var selectedPartner=null;
+
+function stage(){ if(state.exp>=300) return{key:'adult',label:'おとな',next:null}; if(state.exp>=100) return{key:'child',label:'こども',next:300-state.exp}; return{key:'baby',label:'あかちゃん',next:100-state.exp}; }
+function partnerObj(){ return PARTNERS.find(function(p){return p.id===state.partner;})||PARTNERS[0]; }
+
+function renderPartners(){
+ var g=document.getElementById('partnerGrid'); g.innerHTML='';
+ PARTNERS.forEach(function(p){
+   var b=document.createElement('button'); b.className='partner-btn'+(selectedPartner===p.id?' selected':'');
+   b.innerHTML='<span class="big-emoji">'+p.emoji+'</span><strong style="display:block;text-align:center">'+p.name+'</strong><span class="small" style="display:block;text-align:center">'+p.desc+'</span>';
+   b.onclick=function(){selectedPartner=p.id;renderPartners();};
+   g.appendChild(b);
+ });
+}
+renderPartners();
+
+document.getElementById('startBtn').onclick=function(){
+ var name=document.getElementById('nameInput').value.trim();
+ var msg=document.getElementById('setupMsg');
+ if(!selectedPartner){msg.textContent='あいぼうを えらんでね。';return;}
+ if(!name){msg.textContent='なまえを つけてね。';return;}
+ state.partner=selectedPartner; state.name=name; enterApp();
+};
+function enterApp(){
+ document.getElementById('screen-setup').classList.remove('active');
+ document.getElementById('app').style.display='block';
+ document.getElementById('bottomNav').style.display='block';
+ renderAll(); showScreen('home');
+}
+function renderAll(){
+ document.getElementById('coinLabel').textContent=state.coins;
+ document.getElementById('expLabel').textContent=state.exp;
+ var st=stage(); document.getElementById('stageLabel').textContent=st.label;
+ var po=partnerObj();
+ document.getElementById('heroEmoji').textContent=po.emoji;
+ document.getElementById('heroName').textContent=state.name+'（'+po.name+'） ・ '+st.label;
+ var hero=document.getElementById('partnerHero'); hero.className='partner-hero '+st.key;
+ document.getElementById('nextLabel').textContent= st.next===null?'さいだいまで 育ったよ！':'あと '+st.next+' EXP';
+ var pct= st.key==='baby'? state.exp : st.key==='child'? ((state.exp-100)/200*100) : 100;
+ document.getElementById('expBar').style.width=Math.min(100,Math.max(0,pct))+'%';
+ document.getElementById('heroMsg').textContent= st.key==='adult'?'立派に 育ったね！これからも 一緒に 英語を 楽しもう。': st.key==='child'?'だいぶ 大きくなったね。あと少しで おとなだよ。':'いっしょに えいごを がんばろう！';
+ document.getElementById('mistakeCount').textContent=state.mistakes.length;
+ renderStats(); renderShop();
+}
+function showScreen(name){
+ ['home','quiz','play','result','shop','record'].forEach(function(s){document.getElementById('screen-'+s).classList.toggle('active',s===name);});
+ document.querySelectorAll('[data-nav]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-nav')===name || (name==='play'&&b.getAttribute('data-nav')==='quiz') || (name==='result'&&b.getAttribute('data-nav')==='quiz'));});
+ window.scrollTo(0,0);
+ if(name==='home'||name==='shop'||name==='record') renderAll();
+}
+document.querySelectorAll('[data-nav]').forEach(function(b){b.onclick=function(){showScreen(b.getAttribute('data-nav'));};});
+
+// Categories
+var catGrid=document.getElementById('catGrid');
+CATS.forEach(function(cat){
+ var b=document.createElement('button'); b.className='cat-btn';
+ b.innerHTML='<span style="font-size:28px">'+cat.icon+'</span><br><strong>'+cat.label+'</strong><br><span class="small">'+cat.desc+'</span>';
+ b.onclick=function(){startQuiz(cat.id);};
+ catGrid.appendChild(b);
+});
+
+// Quiz engine
+var session=null;
+function shuffle(a){var x=a.slice();for(var i=x.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=x[i];x[i]=x[j];x[j]=t;}return x;}
+function startQuiz(catId,pool){
+ var list;
+ if(pool){ list=pool.slice(); }
+ else{
+   list=Q[catId].map(function(q,idx){return Object.assign({},q,{cat:catId,idx:idx});});
+   list=shuffle(list).slice(0,5);
+ }
+ if(list.length===0){alertMsg('もんだいが ありません');return;}
+ session={list:list,pos:0,score:0,cat:catId,answered:false};
+ showScreen('play'); renderQ();
+}
+function alertMsg(m){document.getElementById('shopMsg').textContent=m;}
+function renderQ(){
+ var q=session.list[session.pos]; session.answered=false;
+ var cat=CATS.find(function(c){return c.id===(q.cat||session.cat);});
+ document.getElementById('playCat').textContent=cat?cat.label:'ふくしゅう';
+ document.getElementById('playStep').textContent=session.pos+1;
+ document.getElementById('playTotal').textContent=session.list.length;
+ document.getElementById('playScore').textContent=session.score;
+ document.getElementById('playBar').style.width=(session.pos/session.list.length*100)+'%';
+ document.getElementById('passageBox').innerHTML= q.p? '<div class="passage">'+q.p+'</div>':'';
+ document.getElementById('qText').textContent=q.q;
+ document.getElementById('listenBox').style.display= q.audio?'block':'none';
+ document.getElementById('feedbackBox').className='feedback'; document.getElementById('feedbackBox').textContent='';
+ document.getElementById('nextBtn').style.display='none';
+ var box=document.getElementById('choicesBox'); box.innerHTML='';
+ // shuffle choices keeping answer mapping
+ var order=shuffle(q.c.map(function(_,i){return i;}));
+ order.forEach(function(ci){
+   var b=document.createElement('button'); b.className='choice'; b.textContent=q.c[ci];
+   b.onclick=function(){answer(b,ci===q.a,q);};
+   box.appendChild(b);
+ });
+ if(q.audio){ speak(q.audio); }
+}
+function speak(text){
+ try{ var u=new SpeechSynthesisUtterance(text); u.lang='en-US'; u.rate=0.85; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);}catch(e){}
+}
+document.getElementById('speakBtn').onclick=function(){var q=session.list[session.pos]; if(q.audio) speak(q.audio);};
+function answer(btn,ok,q){
+ if(session.answered) return; session.answered=true;
+ var fb=document.getElementById('feedbackBox');
+ document.querySelectorAll('.choice').forEach(function(el){el.disabled=true;});
+ state.total++; if(!state.byCat[q.cat||session.cat]) state.byCat[q.cat||session.cat]={t:0,c:0};
+ var bc=state.byCat[q.cat||session.cat]; bc.t++;
+ if(ok){
+   btn.classList.add('correct'); session.score++; state.correct++; bc.c++; state.coins+=10;
+   fb.className='feedback ok'; fb.textContent='⭕ せいかい！ +10コイン　'+(q.ex||'');
+   // remove from mistakes if present
+   state.mistakes=state.mistakes.filter(function(m){return !(m.cat===(q.cat||session.cat)&&m.idx===q.idx);});
+ }else{
+   btn.classList.add('wrong');
+   // highlight correct
+   fb.className='feedback ng'; fb.textContent='❌ おしい！ 正解は「'+q.c[q.a]+'」　'+(q.ex||'');
+   var key={cat:q.cat||session.cat,idx:q.idx};
+   if(!state.mistakes.some(function(m){return m.cat===key.cat&&m.idx===key.idx;})) state.mistakes.push(key);
+ }
+ document.getElementById('playScore').textContent=session.score;
+ document.getElementById('nextBtn').style.display='block';
+ document.getElementById('nextBtn').textContent= session.pos+1>=session.list.length?'けっかを みる →':'つぎへ →';
+ renderHeaderOnly();
+}
+function renderHeaderOnly(){document.getElementById('coinLabel').textContent=state.coins;document.getElementById('expLabel').textContent=state.exp;}
+document.getElementById('nextBtn').onclick=function(){
+ session.pos++;
+ if(session.pos>=session.list.length){ finishQuiz(); } else renderQ();
+};
+function quitQuiz(){session=null;showScreen('quiz');}
+function finishQuiz(){
+ var total=session.list.length, sc=session.score;
+ document.getElementById('resultEmoji').textContent= sc===total?'🏆': sc>=3?'🎉':'💪';
+ document.getElementById('resultTitle').textContent= sc===total?'パーフェクト！': sc>=3?'よく がんばったね！':'おつかれさま！';
+ document.getElementById('resultText').textContent=total+'もん中 '+sc+'もん せいかい ・ '+(sc*10)+'コイン ゲット！';
+ document.getElementById('resultSub').textContent= sc<total?'まちがえた問題は「まちがい ふくしゅう」に 入ったよ。':'この調子で 次のカテゴリにも 挑戦しよう。';
+ state.history.push({date:new Date().toISOString(),cat:session.cat,score:sc,total:total});
+ session=null; showScreen('result'); renderAll();
+}
+document.getElementById('reviewBtn').onclick=function(){
+ if(state.mistakes.length===0){document.getElementById('mistakeCount').textContent='0（ふくしゅうする問題は まだありません）';return;}
+ var pool=state.mistakes.map(function(m){var q=Q[m.cat][m.idx]; return Object.assign({},q,{cat:m.cat,idx:m.idx});});
+ startQuiz('review',shuffle(pool).slice(0,5));
+};
+
+// Shop
+function renderShop(){
+ var g=document.getElementById('shopGrid'); if(!g) return; g.innerHTML='';
+ FOODS.forEach(function(f){
+   var b=document.createElement('button'); b.className='food-btn';
+   b.innerHTML='<span style="font-size:36px">'+f.emoji+'</span><br><strong>'+f.name+'</strong><br><span class="small">'+f.price+'コイン ・ EXP +'+f.exp+'</span>';
+   b.onclick=function(){buyFood(f);};
+   g.appendChild(b);
+ });
+}
+function buyFood(f){
+ var msg=document.getElementById('shopMsg');
+ if(state.coins<f.price){msg.textContent='コインが たりないよ。もんだいを 解いて あつめよう！';msg.style.color='var(--coral)';return;}
+ state.coins-=f.price; state.exp+=f.exp;
+ msg.textContent=state.name+' は '+f.name+' を たべたよ！ EXP +'+f.exp; msg.style.color='var(--green)';
+ var hero=document.getElementById('heroEmoji');
+ renderAll(); showScreen('home');
+ var h=document.getElementById('partnerHero'); h.classList.remove('eating'); void h.offsetWidth; h.classList.add('eating');
+ document.getElementById('shopMsg').textContent='';
+ // show message on home via hero msg temporarily
+ document.getElementById('heroMsg').textContent='😋 '+f.name+' おいしい！ EXP +'+f.exp+' たまったよ。';
+}
+
+// Stats
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(ch){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});}
+function sanitizeState(ns){
+ var clean=defaultState();
+ clean.partner= PARTNERS.some(function(p){return p.id===ns.partner;})? ns.partner : null;
+ clean.name= typeof ns.name==='string'? ns.name.slice(0,20):'';
+ clean.coins= Number.isFinite(+ns.coins)? Math.max(0,Math.floor(+ns.coins)):0;
+ clean.exp= Number.isFinite(+ns.exp)? Math.max(0,Math.floor(+ns.exp)):0;
+ clean.total= Number.isFinite(+ns.total)? Math.max(0,Math.floor(+ns.total)):0;
+ clean.correct= Number.isFinite(+ns.correct)? Math.max(0,Math.floor(+ns.correct)):0;
+ if(ns.byCat && typeof ns.byCat==='object'){ CATS.forEach(function(c){ var d=ns.byCat[c.id]; if(d) clean.byCat[c.id]={t:Math.max(0,Math.floor(+d.t)||0),c:Math.max(0,Math.floor(+d.c)||0)}; }); }
+ if(Array.isArray(ns.mistakes)){ clean.mistakes=ns.mistakes.filter(function(m){return m&&Q[m.cat]&&Number.isInteger(m.idx)&&Q[m.cat][m.idx];}).slice(0,200); }
+ if(Array.isArray(ns.history)){ clean.history=ns.history.slice(0,100); }
+ return clean;
+}
+function renderStats(){
+ var box=document.getElementById('statsBox'); if(!box) return;
+ var rate=state.total? Math.round(state.correct/state.total*100):0;
+ box.innerHTML=
+  '<div class="kv"><span>あいぼう</span><strong>'+esc(state.name||'-')+'（'+esc(partnerObj().name)+'）／'+esc(stage().label)+'</strong></div>'+
+  '<div class="kv"><span>コイン / EXP</span><strong>'+state.coins+' / '+state.exp+'</strong></div>'+
+  '<div class="kv"><span>解いた問題</span><strong>'+state.total+'もん</strong></div>'+
+  '<div class="kv"><span>正解</span><strong>'+state.correct+'もん（'+rate+'%）</strong></div>'+
+  '<div class="kv"><span>まちがい復習の残り</span><strong>'+state.mistakes.length+'もん</strong></div>';
+ var cs=document.getElementById('catStatsBox');
+ if(state.total===0){cs.innerHTML='<p class="small">まだ問題を解いていません。</p>';return;}
+ var html='<table><tr><th>カテゴリ</th><th>解いた数</th><th>正答率</th></tr>';
+ CATS.forEach(function(c){var d=state.byCat[c.id]; if(d&&d.t>0){html+='<tr><td>'+c.label+'</td><td>'+d.t+'</td><td>'+Math.round(d.c/d.t*100)+'%</td></tr>';}});
+ html+='</table>'; cs.innerHTML=html;
+}
+
+// Backup code
+function encodeState(){
+ var s=JSON.stringify(state);
+ return btoa(unescape(encodeURIComponent(s)));
+}
+function decodeState(code){
+ var s=decodeURIComponent(escape(atob(code.trim())));
+ return JSON.parse(s);
+}
+document.getElementById('exportBtn').onclick=function(){
+ document.getElementById('exportBox').value=encodeState();
+ document.getElementById('copyMsg').textContent='コードを作りました。コピーして 家族に送ってください。';
+};
+document.getElementById('copyBtn').onclick=function(){
+ var v=document.getElementById('exportBox').value; if(!v){document.getElementById('exportBox').value=encodeState(); v=document.getElementById('exportBox').value;}
+ if(navigator.clipboard){navigator.clipboard.writeText(v).then(function(){document.getElementById('copyMsg').textContent='コピーしました！';});}
+ else{document.getElementById('exportBox').select(); document.execCommand('copy'); document.getElementById('copyMsg').textContent='コピーしました！';}
+};
+function importFrom(text,msgEl){
+ try{ var ns=decodeState(text); if(!ns.partner||!ns.name) throw new Error('bad'); state=sanitizeState(ns); if(!state.partner||!state.name) throw new Error('bad'); selectedPartner=state.partner; enterApp(); if(msgEl) msgEl.textContent='読み込みました！つづきから遊べます。'; return true;}
+ catch(e){ if(msgEl) msgEl.textContent='コードが正しくありません。全体をコピーできているか確認してください。'; return false;}
+}
+document.getElementById('importBtn').onclick=function(){importFrom(document.getElementById('importBox').value,document.getElementById('importMsg'));};
+document.getElementById('importSetupBtn').onclick=function(){
+ var ok=importFrom(document.getElementById('importSetup').value,document.getElementById('setupMsg'));
+ if(!ok) document.getElementById('setupMsg').textContent='コードが正しくありません。';
+};
+document.getElementById('resetBtn').onclick=function(){
+ if(document.getElementById('resetBtn').textContent.indexOf('本当に')===-1){document.getElementById('resetBtn').textContent='本当にリセットする？もう一度押すと消えます';return;}
+ state=defaultState(); selectedPartner=null; renderPartners();
+ document.getElementById('app').style.display='none'; document.getElementById('bottomNav').style.display='none';
+ document.getElementById('screen-setup').classList.add('active');
+ document.getElementById('resetBtn').textContent='リセットする'; window.scrollTo(0,0);
+};
+</script>
+</body>
+</html>
