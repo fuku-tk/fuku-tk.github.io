@@ -58,6 +58,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;b
 .notice{background:#fff3cd;border:1.5px solid #e6c200;color:#4a3a00;border-radius:14px;padding:12px 14px;font-size:14px}
 @media(prefers-color-scheme:dark){.notice{background:#3a3312;color:#ffe98a;border-color:#6b5d12}.choice.wrong,.feedback.ng{background:#4a2a22}}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}.kv:last-child{border-bottom:none}
+.sync-status{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--muted)}
+.sync-dot{width:10px;height:10px;border-radius:50%;background:#b6c6cc;flex:none}
+.sync-dot.ok{background:var(--green)}.sync-dot.busy{background:var(--yellow)}.sync-dot.off{background:var(--coral)}
+.family-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:21px;font-weight:800;letter-spacing:2px;text-align:center;background:var(--bg);border:2px dashed var(--sky);border-radius:12px;padding:12px 8px;word-break:break-all}
+.sync-row{display:flex;gap:8px;flex-wrap:wrap}.sync-row .btn{flex:1}
 </style>
 </head>
 <body>
@@ -65,9 +70,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;b
 
 <!-- ===== Setup ===== -->
 <section id="screen-setup" class="screen active">
-  <span class="tag">英検5級 ・ リンク共有版（手動コード引き継ぎ）</span>
+  <span class="tag">英検5級 ・ 家族共有版（クラウド自動同期）</span>
   <h1>English Island へ ようこそ！</h1>
-  <div class="notice" style="margin-bottom:12px"><strong>共有の仕組みについて：</strong>このページはリンクで開いて遊べる版です。進行データの自動クラウド同期は含まれていません。別の端末で続きを遊ぶときは、「きろく」画面のバックアップコードをコピーして引き継いでください。</div>
+  <div class="notice" style="margin-bottom:12px"><strong>共有の仕組みについて：</strong>進行データはクラウド（Firebase）に自動保存されます。別の端末で続きを遊ぶときは、その端末で「きろく」画面に表示される<strong>家族コード</strong>を、この家のコードに合わせてください（下の「すでに遊んだことがある人へ」からも入力できます）。クラウドにつながらないときは端末内に保存され、そのまま遊べます。</div>
+  <p class="sync-status" style="margin-bottom:10px"><span class="sync-dot syncDot"></span><span class="syncText">クラウドに接続しています…</span></p>
   <p class="lead">あいぼうを えらんで、えいごの もんだいに こたえよう。コインを あつめて ごはんを あげると、あいぼうが 大きく なるよ。</p>
   <p class="small">5級は 英検の いちばん はじめの きゅう。be動詞・かんたんな たんご・あいさつが 中心だよ。</p>
 
@@ -85,7 +91,15 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;b
   </div>
   <div class="card">
     <h2>すでに あそんだことが ある人へ</h2>
-    <p class="small">家族から もらった「バックアップコード」が あれば、つづきから あそべます。下の「きろく」画面と 同じ 仕組みです。コードを はりつけてください。</p>
+    <h3>家族コードで つづきから（おすすめ）</h3>
+    <p class="small">家族の端末の「きろく」画面に表示されている家族コードを入れると、クラウドにある最新の記録を読み込んで、同じ続きから遊べます。</p>
+    <input type="text" id="joinCodeSetup" placeholder="家族コード（れい：ABCD-EFGH-JKMN-PQRS）" maxlength="24" autocomplete="off" style="text-transform:uppercase"/>
+    <div style="height:8px"></div>
+    <button class="btn btn-sky btn-block" id="joinSetupBtn">家族コードで つづきを よみこむ</button>
+    <p class="small" id="joinSetupMsg" style="font-weight:700"></p>
+    <hr style="border:none;border-top:1px solid var(--line);margin:16px 0">
+    <h3>バックアップコードで つづきから</h3>
+    <p class="small">家族から もらった「バックアップコード」が あれば、つづきから あそべます。コードを はりつけてください。</p>
     <textarea id="importSetup" placeholder="バックアップコードを ここに はりつけ"></textarea>
     <div style="height:8px"></div>
     <button class="btn btn-ghost btn-block" id="importSetupBtn">コードから つづきを よみこむ</button>
@@ -100,6 +114,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;b
       <span class="pill">⭐ <span id="expLabel">0</span> EXP</span>
     </div>
     <span class="pill" id="stageLabel">あかちゃん</span>
+    <span class="pill sync-status"><span class="sync-dot syncDot"></span><span class="syncText">接続中…</span></span>
   </div>
 
   <!-- Home -->
@@ -192,9 +207,30 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;b
       <div id="catStatsBox"></div>
     </div>
     <div class="card">
-      <h3>家族で データを 共有する（バックアップコード）</h3>
-      <p class="small">この共有版は、開いた端末ごとに その場で遊ぶ仕組みです。妻のスマホと ご自身の端末で「同じ続き」にするには、下のコードを コピーして 相手の端末の「コードから読み込む」に 貼り付けてください。これが いちばん 確実な 引き継ぎ方法です。</p>
-      <div class="notice">GitHub Pagesに このページを置いても、保存先は 端末ごとに分かれます。GitHubは「ページを置く場所」であって、家族共通の保存場所にはなりません。共通保存にしたい場合は Firebase等の クラウド保存を 別途つなぐ必要があります（この共有版には 含まれていません）。</div>
+      <h3>家族で データを 共有する（クラウド自動同期）</h3>
+      <p class="small">進行データは Firebase（クラウド）に自動で保存され、家族コードが同じ端末同士では いつも新しい方の記録が使われます。別の端末で続きを遊ぶときは、その端末で下の家族コードを入力してください。</p>
+      <p class="sync-status"><span class="sync-dot syncDot"></span><span class="syncText">クラウドに接続しています…</span></p>
+      <div style="height:10px"></div>
+      <p class="small" style="margin-bottom:4px">この端末の 家族コード</p>
+      <div class="family-code" id="familyCodeBox">----</div>
+      <div style="height:8px"></div>
+      <div class="sync-row">
+        <button class="btn btn-ghost" id="copyCodeBtn">家族コードを コピー</button>
+        <button class="btn btn-ghost" id="syncNowBtn">いま クラウドと 同期する</button>
+      </div>
+      <p class="small" id="codeMsg"></p>
+      <hr style="border:none;border-top:1px solid var(--line);margin:16px 0">
+      <h3>別の端末の 家族コードで 読み込む</h3>
+      <p class="small">家族コードを入力すると、クラウド側のデータを優先して この端末に取り込みます。今の端末の記録は クラウドの記録に置きかわります。</p>
+      <input type="text" id="joinCodeInput" placeholder="家族コードを 入力" maxlength="24" autocomplete="off" style="text-transform:uppercase"/>
+      <div style="height:8px"></div>
+      <button class="btn btn-sky btn-block" id="joinCodeBtn">この 家族コードで つづきを 読み込む</button>
+      <p class="small" id="joinMsg" style="font-weight:700"></p>
+      <p class="small">※ 家族コードは合言葉のようなものです。家族以外には教えないでください。クラウドにつながらない環境では、データはこの端末内に保存されて遊べます（つながったときに自動で送られます）。</p>
+    </div>
+    <div class="card">
+      <h3>バックアップコード（手動での引き継ぎ）</h3>
+      <p class="small">クラウドが使えないときのための手動方式です。下のコードをコピーして、相手の端末の「コードから読み込む」に貼り付けると、その時点の記録を引き継げます。</p>
       <div style="height:10px"></div>
       <button class="btn btn-primary btn-block" id="exportBtn">バックアップコードを 作る</button>
       <div style="height:8px"></div>
@@ -229,6 +265,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;b
   <button data-nav="record"><span class="ico">📊</span>きろく</button>
 </div></nav>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 var PARTNERS=[
  {id:'neko',emoji:'🐱',name:'ねこ',desc:'げんきで 好奇心いっぱい'},
@@ -346,7 +384,7 @@ document.getElementById('startBtn').onclick=function(){
  var msg=document.getElementById('setupMsg');
  if(!selectedPartner){msg.textContent='あいぼうを えらんでね。';return;}
  if(!name){msg.textContent='なまえを つけてね。';return;}
- state.partner=selectedPartner; state.name=name; enterApp();
+ state.partner=selectedPartner; state.name=name; saveProgress(); enterApp();
 };
 function enterApp(){
  document.getElementById('screen-setup').classList.remove('active');
@@ -447,6 +485,7 @@ function answer(btn,ok,q){
    if(!state.mistakes.some(function(m){return m.cat===key.cat&&m.idx===key.idx;})) state.mistakes.push(key);
  }
  document.getElementById('playScore').textContent=session.score;
+ saveProgress();
  document.getElementById('nextBtn').style.display='block';
  document.getElementById('nextBtn').textContent= session.pos+1>=session.list.length?'けっかを みる →':'つぎへ →';
  renderHeaderOnly();
@@ -464,6 +503,7 @@ function finishQuiz(){
  document.getElementById('resultText').textContent=total+'もん中 '+sc+'もん せいかい ・ '+(sc*10)+'コイン ゲット！';
  document.getElementById('resultSub').textContent= sc<total?'まちがえた問題は「まちがい ふくしゅう」に 入ったよ。':'この調子で 次のカテゴリにも 挑戦しよう。';
  state.history.push({date:new Date().toISOString(),cat:session.cat,score:sc,total:total});
+ saveProgress();
  session=null; showScreen('result'); renderAll();
 }
 document.getElementById('reviewBtn').onclick=function(){
@@ -485,7 +525,7 @@ function renderShop(){
 function buyFood(f){
  var msg=document.getElementById('shopMsg');
  if(state.coins<f.price){msg.textContent='コインが たりないよ。もんだいを 解いて あつめよう！';msg.style.color='var(--coral)';return;}
- state.coins-=f.price; state.exp+=f.exp;
+ state.coins-=f.price; state.exp+=f.exp; saveProgress();
  msg.textContent=state.name+' は '+f.name+' を たべたよ！ EXP +'+f.exp; msg.style.color='var(--green)';
  var hero=document.getElementById('heroEmoji');
  renderAll(); showScreen('home');
@@ -545,7 +585,7 @@ document.getElementById('copyBtn').onclick=function(){
  else{document.getElementById('exportBox').select(); document.execCommand('copy'); document.getElementById('copyMsg').textContent='コピーしました！';}
 };
 function importFrom(text,msgEl){
- try{ var ns=decodeState(text); if(!ns.partner||!ns.name) throw new Error('bad'); state=sanitizeState(ns); if(!state.partner||!state.name) throw new Error('bad'); selectedPartner=state.partner; enterApp(); if(msgEl) msgEl.textContent='読み込みました！つづきから遊べます。'; return true;}
+ try{ var ns=decodeState(text); if(!ns.partner||!ns.name) throw new Error('bad'); state=sanitizeState(ns); if(!state.partner||!state.name) throw new Error('bad'); selectedPartner=state.partner; saveProgress(); enterApp(); if(msgEl) msgEl.textContent='読み込みました！つづきから遊べます。クラウドにも保存しました。'; return true;}
  catch(e){ if(msgEl) msgEl.textContent='コードが正しくありません。全体をコピーできているか確認してください。'; return false;}
 }
 document.getElementById('importBtn').onclick=function(){importFrom(document.getElementById('importBox').value,document.getElementById('importMsg'));};
@@ -555,11 +595,194 @@ document.getElementById('importSetupBtn').onclick=function(){
 };
 document.getElementById('resetBtn').onclick=function(){
  if(document.getElementById('resetBtn').textContent.indexOf('本当に')===-1){document.getElementById('resetBtn').textContent='本当にリセットする？もう一度押すと消えます';return;}
- state=defaultState(); selectedPartner=null; renderPartners();
+ state=defaultState(); selectedPartner=null; saveProgress(); renderPartners();
  document.getElementById('app').style.display='none'; document.getElementById('bottomNav').style.display='none';
  document.getElementById('screen-setup').classList.add('active');
  document.getElementById('resetBtn').textContent='リセットする'; window.scrollTo(0,0);
 };
+
+// ===== Firebase クラウド同期（家族コード方式） =====
+var firebaseConfig={
+  apiKey:"AIzaSyAcYel7IdVQXrBu2f-tAQ6YLxruunwsS4k",
+  authDomain:"english-island-5.firebaseapp.com",
+  databaseURL:"https://english-island-5-default-rtdb.firebaseio.com",
+  projectId:"english-island-5",
+  storageBucket:"english-island-5.firebasestorage.app",
+  messagingSenderId:"303241948348",
+  appId:"1:303241948348:web:fa4918781aebe9de1af4b9"
+};
+var LS_KEY='ei5-shared-v1';
+var familyCode=null;
+var localUpdatedAt=0;
+var lastUploadedAt=0;
+var db=null, cloudRef=null, cloudReady=false, applyingRemote=false;
+var saveTimer=null;
+
+function genFamilyCode(){
+ var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789', out='';
+ try{
+   var buf=new Uint8Array(16); window.crypto.getRandomValues(buf);
+   for(var i=0;i<16;i++) out+=chars[buf[i]%chars.length];
+ }catch(e){
+   for(var j=0;j<16;j++) out+=chars[Math.floor(Math.random()*chars.length)];
+ }
+ return out;
+}
+function prettyCode(c){ return c? c.replace(/(.{4})(?=.)/g,'$1-') : '----'; }
+function normalizeCode(s){ return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
+
+function setSyncStatus(mode,text){
+ document.querySelectorAll('.syncDot').forEach(function(d){ d.className='sync-dot syncDot '+(mode||''); });
+ document.querySelectorAll('.syncText').forEach(function(t){ t.textContent=text; });
+}
+function renderFamilyCode(){
+ var box=document.getElementById('familyCodeBox');
+ if(box) box.textContent=prettyCode(familyCode);
+}
+
+// 端末内への保存（クラウドに届かないときの受け皿も兼ねる）
+function persistLocal(){
+ try{
+   localStorage.setItem(LS_KEY, JSON.stringify({code:familyCode, updatedAt:localUpdatedAt, state:state}));
+ }catch(e){}
+}
+function loadLocal(){
+ try{
+   var raw=localStorage.getItem(LS_KEY); if(!raw) return false;
+   var d=JSON.parse(raw); if(!d) return false;
+   if(typeof d.code==='string' && d.code) familyCode=d.code;
+   if(d.state && d.state.partner && d.state.name){
+     state=sanitizeState(d.state); selectedPartner=state.partner;
+     localUpdatedAt=Number(d.updatedAt)||0; return true;
+   }
+   localUpdatedAt=Number(d.updatedAt)||0; return false;
+ }catch(e){ return false; }
+}
+
+// データが変わるたびに呼ばれる：端末に即保存し、クラウドへは少し待ってまとめて送信
+function saveProgress(){
+ if(applyingRemote) return;
+ localUpdatedAt=Date.now();
+ persistLocal();
+ if(!cloudReady || !cloudRef){ setSyncStatus('off','端末に保存しました（クラウド未接続）'); return; }
+ setSyncStatus('busy','クラウドに保存中…');
+ if(saveTimer) clearTimeout(saveTimer);
+ saveTimer=setTimeout(uploadToCloud, 600);
+}
+function uploadToCloud(){
+ if(!cloudReady || !cloudRef) return;
+ var ts=localUpdatedAt;
+ var payload={};
+ Object.keys(state).forEach(function(k){ payload[k]=state[k]; });
+ payload.updatedAt=ts;
+ lastUploadedAt=ts;
+ cloudRef.set(payload).then(function(){
+   if(localUpdatedAt===ts) setSyncStatus('ok','クラウドに保存しました '+new Date(ts).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}));
+ }).catch(function(){
+   setSyncStatus('off','クラウドに送れませんでした（端末には保存済み）');
+ });
+}
+
+// クラウドのデータをこの端末に取り込む（updatedAtが新しいときだけ）
+function applyCloudData(payload){
+ if(!payload) return false;
+ var ts=Number(payload.updatedAt)||0;
+ if(ts<=localUpdatedAt) return false;
+ var rest={}; Object.keys(payload).forEach(function(k){ if(k!=='updatedAt') rest[k]=payload[k]; });
+ var clean=sanitizeState(rest);
+ if(!clean.partner || !clean.name) return false;
+ applyingRemote=true;
+ state=clean; selectedPartner=state.partner; localUpdatedAt=ts;
+ persistLocal();
+ applyingRemote=false;
+ setSyncStatus('ok','クラウドの新しい記録を読み込みました');
+ var appVisible=document.getElementById('app').style.display!=='none';
+ if(appVisible){ renderAll(); } else { enterApp(); }
+ return true;
+}
+
+function attachCloud(code){
+ if(cloudRef){ try{ cloudRef.off(); }catch(e){} cloudRef=null; }
+ if(!db) return;
+ cloudRef=db.ref('saves/'+code+'/state');
+ cloudRef.on('value', function(snap){
+   var val=snap.val();
+   if(!val){
+     // クラウドにまだ何もなければ、この端末の記録を初回アップロード
+     if(state.partner && state.name){ if(!localUpdatedAt){ localUpdatedAt=Date.now(); persistLocal(); } uploadToCloud(); }
+     return;
+   }
+   if(Number(val.updatedAt)===lastUploadedAt) return; // 自分が送った分のエコー
+   applyCloudData(val);
+ }, function(){
+   setSyncStatus('off','クラウドに接続できません（端末保存で遊べます）');
+ });
+}
+
+function initCloud(){
+ // 家族コード：端末に保持し、なければ初回だけ自動生成
+ var hadState=loadLocal();
+ if(!familyCode){ familyCode=genFamilyCode(); persistLocal(); }
+ renderFamilyCode();
+ if(hadState){ enterApp(); }
+ // Firebase 初期化（失敗しても端末保存で遊べる）
+ try{
+   if(typeof firebase==='undefined') throw new Error('sdk');
+   firebase.initializeApp(firebaseConfig);
+   db=firebase.database();
+   cloudReady=true;
+   try{
+     db.ref('.info/connected').on('value', function(s){
+       if(s.val()===true){ if(localUpdatedAt!==lastUploadedAt && state.partner) uploadToCloud(); else setSyncStatus('ok','クラウドとつながっています'); }
+       else setSyncStatus('off','オフラインです（端末に保存します）');
+     });
+   }catch(e){}
+   attachCloud(familyCode);
+   setSyncStatus('busy','クラウドと同期しています…');
+ }catch(e){
+   cloudReady=false;
+   setSyncStatus('off','端末保存モード（クラウド未接続）');
+ }
+}
+
+// 家族コードで参加：クラウド側を優先して取り込む
+function joinWithCode(rawCode, msgEl){
+ var code=normalizeCode(rawCode);
+ if(code.length<8){ if(msgEl){ msgEl.textContent='家族コードが短すぎます。全体を入力してください。'; msgEl.style.color='var(--coral)'; } return; }
+ if(!db){ if(msgEl){ msgEl.textContent='いまクラウドに接続できないため、コードでの読み込みができません。接続できる場所で試してください。'; msgEl.style.color='var(--coral)'; } return; }
+ if(msgEl){ msgEl.textContent='クラウドを確認しています…'; msgEl.style.color='var(--muted)'; }
+ db.ref('saves/'+code+'/state').once('value').then(function(snap){
+   var val=snap.val();
+   if(!val){ if(msgEl){ msgEl.textContent='その家族コードの記録は、クラウドにまだありません。コードを確認してください。'; msgEl.style.color='var(--coral)'; } return; }
+   familyCode=code; renderFamilyCode();
+   localUpdatedAt=0; lastUploadedAt=Number(val.updatedAt)||0; // 取り込みを必ず通すため
+   attachCloud(familyCode);
+   var ok=applyCloudData(val);
+   persistLocal();
+   if(ok){ if(msgEl){ msgEl.textContent='読み込みました！家族と同じ続きから遊べます。'; msgEl.style.color='var(--green)'; } }
+   else if(msgEl){ msgEl.textContent='クラウドの記録を確認しました（この端末の方が新しいため、そのまま使います）。'; msgEl.style.color='var(--muted)'; }
+ }).catch(function(){
+   if(msgEl){ msgEl.textContent='クラウドに接続できませんでした。通信環境を確認して、もう一度試してください。'; msgEl.style.color='var(--coral)'; }
+ });
+}
+
+document.getElementById('joinCodeBtn').onclick=function(){ joinWithCode(document.getElementById('joinCodeInput').value, document.getElementById('joinMsg')); };
+document.getElementById('joinSetupBtn').onclick=function(){ joinWithCode(document.getElementById('joinCodeSetup').value, document.getElementById('joinSetupMsg')); };
+document.getElementById('copyCodeBtn').onclick=function(){
+ var msg=document.getElementById('codeMsg'); var v=prettyCode(familyCode);
+ if(navigator.clipboard){ navigator.clipboard.writeText(v).then(function(){ msg.textContent='家族コードをコピーしました。家族の端末で入力してもらってください。'; }); }
+ else{ msg.textContent='家族コード：'+v; }
+};
+document.getElementById('syncNowBtn').onclick=function(){
+ if(!cloudReady){ setSyncStatus('off','クラウド未接続です（端末には保存済み）'); return; }
+ setSyncStatus('busy','クラウドと同期しています…');
+ if(state.partner && state.name){ localUpdatedAt=Math.max(localUpdatedAt, Date.now()); persistLocal(); uploadToCloud(); }
+ if(cloudRef){ cloudRef.once('value').then(function(snap){ var val=snap.val(); if(val && Number(val.updatedAt)!==lastUploadedAt) applyCloudData(val); }); }
+};
+window.addEventListener('online', function(){ if(cloudReady && state.partner) uploadToCloud(); });
+window.addEventListener('offline', function(){ setSyncStatus('off','オフラインです（端末に保存します）'); });
+
+initCloud();
 </script>
 </body>
 </html>
