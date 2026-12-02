@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="color-scheme" content="light dark"/>
 <link rel="icon" href="data:,"/>
-<title>English Island（英検5級）共有版</title>
+<title>English Island（英検）共有版</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -25,10 +25,26 @@ p{margin:6px 0}.small{font-size:13px;color:var(--muted)}.lead{font-size:16px}
 .partner-btn:hover,.cat-btn:hover,.food-btn:hover{border-color:var(--green);transform:translateY(-1px)}
 .partner-btn.selected{border-color:var(--coral);background:#fff3ef}
 .big-emoji{font-size:52px;line-height:1;display:block;text-align:center;margin:6px 0}
-.partner-hero{text-align:center;padding:10px 0 4px}.partner-hero .big-emoji{font-size:92px}
-.partner-hero.baby .big-emoji{font-size:64px}.partner-hero.child .big-emoji{font-size:84px}.partner-hero.adult .big-emoji{font-size:104px}
+.char-art{width:108px;height:108px;margin:2px auto 4px;position:relative}
+.char-art svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 6px 8px rgba(0,0,0,.14))}
+.partner-btn .char-art{width:96px;height:96px}
+.partner-btn{position:relative;overflow:hidden}
+.partner-btn::after{content:"";position:absolute;inset:auto -20px -28px -20px;height:44px;background:radial-gradient(ellipse at center,rgba(255,201,60,.28),transparent 70%);pointer-events:none}
+.partner-hero{text-align:center;padding:8px 0 4px;position:relative}
+.hero-art{margin:0 auto;width:176px;height:176px;position:relative}
+.hero-art svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 10px 14px rgba(32,48,58,.18))}
+.partner-hero.baby .hero-art{width:132px;height:132px}
+.partner-hero.child .hero-art{width:164px;height:164px}
+.partner-hero.adult .hero-art{width:196px;height:196px}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1.2deg)}}
+@keyframes sparklePop{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+.hero-art,.char-art{animation:floaty 3.2s ease-in-out infinite}
+.char-sparkle{animation:sparklePop 1.8s ease-in-out infinite;transform-origin:center}
 @keyframes bounce{0%,100%{transform:translateY(0)}30%{transform:translateY(-14px) scale(1.05)}60%{transform:translateY(2px)}}
 .eating{animation:bounce .7s ease 2}
+.eating .hero-art{animation:bounce .7s ease 2}
+.stage-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;letter-spacing:.04em;padding:3px 8px;border-radius:999px;background:#fff;border:1.5px solid var(--line);margin-top:2px}
+@media(prefers-color-scheme:dark){.stage-badge{background:#243a47}}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;border:none;padding:11px 20px;font-weight:800;text-decoration:none}
 .btn-primary{background:var(--green);color:#fff}.btn-primary:hover{background:var(--green2)}
 .btn-coral{background:var(--coral);color:#fff}.btn-sky{background:var(--sky);color:#fff}
@@ -63,6 +79,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;b
 .sync-dot.ok{background:var(--green)}.sync-dot.busy{background:var(--yellow)}.sync-dot.off{background:var(--coral)}
 .family-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:21px;font-weight:800;letter-spacing:2px;text-align:center;background:var(--bg);border:2px dashed var(--sky);border-radius:12px;padding:12px 8px;word-break:break-all}
 .sync-row{display:flex;gap:8px;flex-wrap:wrap}.sync-row .btn{flex:1}
+.grade-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.grade-grid{grid-template-columns:1fr 1fr}}
+.grade-btn{width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:13px 14px;transition:.15s}
+.grade-btn:hover{border-color:var(--sky);transform:translateY(-1px)}
+.grade-btn.selected{border-color:var(--sky);background:#eaf6ff;box-shadow:0 0 0 3px rgba(42,169,224,.18)}
+@media(prefers-color-scheme:dark){.grade-btn.selected{background:#1d3a4d}}
+.grade-badge{display:inline-block;font-weight:800;font-size:12px;padding:2px 8px;border-radius:999px;color:#fff}
+select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -70,20 +94,26 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;b
 
 <!-- ===== Setup ===== -->
 <section id="screen-setup" class="screen active">
-  <span class="tag">英検5級 ・ 家族共有版（クラウド自動同期）</span>
+  <span class="tag" id="setupGradeTag">英検 ・ 家族共有版（クラウド自動同期）</span>
   <h1>English Island へ ようこそ！</h1>
   <div class="notice" style="margin-bottom:12px"><strong>共有の仕組みについて：</strong>進行データはクラウド（Firebase）に自動保存されます。別の端末で続きを遊ぶときは、その端末で「きろく」画面に表示される<strong>家族コード</strong>を、この家のコードに合わせてください（下の「すでに遊んだことがある人へ」からも入力できます）。クラウドにつながらないときは端末内に保存され、そのまま遊べます。</div>
   <p class="sync-status" style="margin-bottom:10px"><span class="sync-dot syncDot"></span><span class="syncText">クラウドに接続しています…</span></p>
   <p class="lead">あいぼうを えらんで、えいごの もんだいに こたえよう。コインを あつめて ごはんを あげると、あいぼうが 大きく なるよ。</p>
-  <p class="small">5級は 英検の いちばん はじめの きゅう。be動詞・かんたんな たんご・あいさつが 中心だよ。</p>
+  <p class="small" id="setupGradeDesc">級はいつでも「きろく」画面から変えられます。あいぼう・コイン・成長はそのまま引き継がれます。</p>
 
   <div class="card">
-    <h2>① あいぼうを えらんでね</h2>
+    <h2>① チャレンジする 級を えらんでね</h2>
+    <p class="small">今の学年や目標に合わせて選んでね。あとから変更できます。</p>
+    <div class="grade-grid" id="gradeGridSetup"></div>
+    <p class="small" id="gradeDetailSetup" style="margin-top:10px;font-weight:700"></p>
+  </div>
+  <div class="card">
+    <h2>② あいぼうを えらんでね</h2>
     <p class="small">いっしょに がんばる おともだちだよ。</p>
     <div class="grid3" id="partnerGrid"></div>
   </div>
   <div class="card">
-    <h2>② なまえを つけてね</h2>
+    <h2>③ なまえを つけてね</h2>
     <input type="text" id="nameInput" placeholder="れい：モコ" maxlength="12"/>
     <div style="height:12px"></div>
     <button class="btn btn-primary btn-block" id="startBtn">ぼうけん スタート！</button>
@@ -114,6 +144,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;b
       <span class="pill">⭐ <span id="expLabel">0</span> EXP</span>
     </div>
     <span class="pill" id="stageLabel">あかちゃん</span>
+    <span class="pill" id="gradeLabel" style="background:#eaf6ff;border-color:#2aa9e0">英検5級</span>
     <span class="pill sync-status"><span class="sync-dot syncDot"></span><span class="syncText">接続中…</span></span>
   </div>
 
@@ -121,10 +152,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;b
   <section id="screen-home" class="screen active">
     <div class="card">
       <div class="partner-hero baby" id="partnerHero">
-        <span class="big-emoji" id="heroEmoji">🐱</span>
+        <div class="hero-art" id="heroArt"></div>
         <h2 id="heroName" style="margin-top:4px">モコ</h2>
         <p class="small" id="heroMsg">いっしょに えいごを がんばろう！</p>
       </div>
+      <div class="kv"><span>いまの級</span><strong id="homeGradeLabel">英検5級</strong></div>
       <div class="kv"><span>つぎの せいちょうまで</span><strong id="nextLabel">あと 100 EXP</strong></div>
       <div style="height:8px"></div>
       <div class="progress"><div id="expBar" style="width:0%"></div></div>
@@ -141,7 +173,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;b
   <!-- Quiz select -->
   <section id="screen-quiz" class="screen">
     <h1 style="font-size:24px">どの もんだいに する？</h1>
-    <p class="small">1回 5もん ・ せいかい 1もんに つき 10コイン</p>
+    <p class="small"><span class="grade-badge" id="quizGradeBadge" style="background:#2aa9e0">英検5級</span> ・ 1回 5もん ・ せいかい 1もんに つき 10コイン ・ 級は「きろく」から変えられます</p>
     <div class="grid2" id="catGrid"></div>
     <div class="card" style="margin-top:12px">
       <h3>まちがい ふくしゅう</h3>
@@ -206,6 +238,18 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;b
       <h3>カテゴリ別 正答率</h3>
       <div id="catStatsBox"></div>
     </div>
+    <div class="card" id="gradeCard">
+      <h3>🎯 英検の級を 変更する</h3>
+      <p class="small">級を変えると、出題される問題がその級のレベルになります。<strong>あいぼう・コイン・EXP・これまでの成績はそのまま引き継がれます。</strong>変更はクラウドにも自動保存され、家族コードが同じ端末にも反映されます。</p>
+      <p style="margin:8px 0">いまの級： <strong id="currentGradeLabel">英検5級</strong></p>
+      <div class="grade-grid" id="gradeGridRecord"></div>
+      <div style="height:10px"></div>
+      <label class="small" for="gradeSelect">リストから選んでも変更できます</label>
+      <select id="gradeSelect"></select>
+      <div style="height:8px"></div>
+      <button class="btn btn-sky btn-block" id="changeGradeBtn">この級に 変更する</button>
+      <p class="small" id="gradeChangeMsg" style="font-weight:700"></p>
+    </div>
     <div class="card">
       <h3>家族で データを 共有する（クラウド自動同期）</h3>
       <p class="small">進行データは Firebase（クラウド）に自動で保存され、家族コードが同じ端末同士では いつも新しい方の記録が使われます。別の端末で続きを遊ぶときは、その端末で下の家族コードを入力してください。</p>
@@ -251,8 +295,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;b
       <button class="btn btn-ghost btn-block" id="resetBtn">リセットする</button>
     </div>
     <div class="card">
-      <h3>英検5級について</h3>
-      <p class="small">英検5級は 中学初級程度。目安語彙は 約600語で、be動詞・一般動詞の現在形・can・命令文・疑問詞などが 中心です。本ページの問題は その範囲に合わせて 作っています。本番形式の 過去問ではありません。</p>
+      <h3>英検の級について</h3>
+      <div id="gradeAboutBox"></div>
+      <p class="small">本ページの問題は各級の範囲に合わせて作った練習問題です。本番形式の過去問ではありません。</p>
     </div>
   </section>
 </div>
@@ -268,14 +313,36 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;b
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-var PARTNERS=[
- {id:'neko',emoji:'🐱',name:'ねこ',desc:'げんきで 好奇心いっぱい'},
- {id:'usagi',emoji:'🐰',name:'うさぎ',desc:'やさしくて 耳が じまん'},
- {id:'inu',emoji:'🐶',name:'いぬ',desc:'あかるくて 忠実な 友だち'},
- {id:'pengin',emoji:'🐧',name:'ペンギン',desc:'のんびり屋で がんばり屋'},
- {id:'panda',emoji:'🐼',name:'パンダ',desc:'おっとり マイペース'},
- {id:'dragon',emoji:'🐲',name:'ドラゴン',desc:'特別な 力を 秘めている'}
+var GRADES=[
+ {id:'g5',label:'英検5級',short:'5級',level:'中学初級',vocab:'約600語',color:'#2aa9e0',desc:'be動詞・基本単語・あいさつ',detail:'英検の最初の一歩。be動詞、一般動詞の現在形、can、命令文、疑問詞が中心です。'},
+ {id:'g4',label:'英検4級',short:'4級',level:'中学中級',vocab:'約1,300語',color:'#1f9d63',desc:'過去形・未来・比較',detail:'過去形、be going to / will、比較級・最上級、不定詞・動名詞の基礎が中心です。'},
+ {id:'g3',label:'英検3級',short:'3級',level:'中学卒業',vocab:'約2,100語',color:'#ff8a3d',desc:'受動態・現在完了・関係代名詞',detail:'受動態、現在完了、関係代名詞、分詞の基礎と、少し長い読解・会話が中心です。'},
+ {id:'gpre2',label:'英検準2級',short:'準2級',level:'高校中級',vocab:'約3,600語',color:'#9b7ede',desc:'仮定法入門・分詞構文・長文',detail:'高校中級レベル。仮定法の入り口、関係副詞、やや長い長文読解と語彙が中心です。'}
 ];
+function gradeObj(id){return GRADES.find(function(g){return g.id===id;})||GRADES[0];}
+var PARTNERS=[
+ {id:'neko',emoji:'🐱',name:'ミントねこ モミ',desc:'星のしるしと葉っぱ耳が自慢'},
+ {id:'usagi',emoji:'🐰',name:'さくらうさぎ ルル',desc:'花かんむりと長い耳がチャーム'},
+ {id:'inu',emoji:'🐶',name:'たいよういぬ ハル',desc:'バンダナが似合う元気印'},
+ {id:'pengin',emoji:'🐧',name:'そらペンギン ソラ',desc:'氷の結晶とマフラーが宝物'},
+ {id:'panda',emoji:'🐼',name:'たけパンダ パン',desc:'竹の葉ぼうしのおっとり屋'},
+ {id:'dragon',emoji:'🐲',name:'ほしドラゴン リュア',desc:'星のしっぽを持つ小さな竜'}
+];
+function partnerSVG(id,stage){
+ var crown= stage==='adult'?'<path d="M68 30 L80 8 L100 22 L120 8 L132 30 L128 42 L72 42 Z" fill="#FFD93D" stroke="#D99A16" stroke-width="2.5" stroke-linejoin="round"/><circle cx="100" cy="28" r="4" fill="#FF6B9D"/>':'';
+ var babyBow= stage==='baby'?'<circle cx="148" cy="46" r="7" fill="#FF8FB1"/><circle cx="162" cy="46" r="7" fill="#FF8FB1"/><circle cx="155" cy="46" r="4" fill="#FFD93D"/>':'';
+ var spark='<g class="char-sparkle"><path d="M18 70 l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#FFD93D"/><path d="M172 84 l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#FFB3CD"/><circle cx="178" cy="38" r="4" fill="#7ED6C5"/></g>';
+ var shadow='<ellipse cx="100" cy="178" rx="52" ry="9" fill="rgba(0,0,0,.12)"/>';
+ var eyes='<ellipse cx="82" cy="94" rx="9" ry="12" fill="#20303A"/><ellipse cx="118" cy="94" rx="9" ry="12" fill="#20303A"/><circle cx="85" cy="89" r="3.5" fill="#fff"/><circle cx="121" cy="89" r="3.5" fill="#fff"/><circle cx="80" cy="99" r="1.6" fill="#fff" opacity=".8"/><circle cx="116" cy="99" r="1.6" fill="#fff" opacity=".8"/>';
+ var cheeks='<ellipse cx="62" cy="110" rx="10" ry="6" fill="#FFB3C6" opacity=".9"/><ellipse cx="138" cy="110" rx="10" ry="6" fill="#FFB3C6" opacity=".9"/>';
+ var mouth='<path d="M94 108 Q100 114 106 108" fill="none" stroke="#20303A" stroke-width="2.5" stroke-linecap="round"/>';
+ if(id==='neko') return '<svg viewBox="0 0 200 200" role="img" aria-label="ミントねこ">'+shadow+spark+'<path d="M148 138 Q178 128 172 100 Q190 122 166 148 Q150 160 138 150 Z" fill="#2AB7A6"/><path d="M52 58 L36 14 L84 30 Z" fill="#3EC6B8" stroke="#229E8E" stroke-width="3" stroke-linejoin="round"/><path d="M148 58 L164 14 L116 30 Z" fill="#3EC6B8" stroke="#229E8E" stroke-width="3" stroke-linejoin="round"/><path d="M55 48 L47 26 L72 34 Z" fill="#FFC2D1"/><path d="M145 48 L153 26 L128 34 Z" fill="#FFC2D1"/><ellipse cx="100" cy="138" rx="54" ry="40" fill="#3EC6B8"/><ellipse cx="100" cy="146" rx="32" ry="26" fill="#FFF6D6"/><circle cx="100" cy="88" r="54" fill="#4ED0C0"/><path d="M100 36 l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#FFD93D" stroke="#E9A426" stroke-width="1.5"/>'+eyes+cheeks+'<ellipse cx="100" cy="104" rx="5" ry="3.5" fill="#FF7A9A"/>'+mouth+'<path d="M28 96 H56 M32 110 L56 104 M172 96 H144 M168 110 L144 104" stroke="#229E8E" stroke-width="2" stroke-linecap="round" opacity=".6"/><path d="M86 128 Q100 136 114 128 L110 146 Q100 152 90 146 Z" fill="#FF6B4A"/><circle cx="100" cy="148" r="9" fill="#FFD93D" stroke="#D99A16" stroke-width="2"/><path d="M58 22 Q48 6 34 10 Q44 24 58 22" fill="#57C96B"/>'+crown+babyBow+'</svg>';
+ if(id==='usagi') return '<svg viewBox="0 0 200 200" role="img" aria-label="さくらうさぎ">'+shadow+spark+'<ellipse cx="72" cy="38" rx="15" ry="36" fill="#FFD1E3" stroke="#E88AB5" stroke-width="3" transform="rotate(-10 72 38)"/><ellipse cx="128" cy="38" rx="15" ry="36" fill="#FFD1E3" stroke="#E88AB5" stroke-width="3" transform="rotate(10 128 38)"/><ellipse cx="72" cy="42" rx="7" ry="22" fill="#FF8FB1" transform="rotate(-10 72 42)"/><ellipse cx="128" cy="42" rx="7" ry="22" fill="#FF8FB1" transform="rotate(10 128 42)"/><ellipse cx="100" cy="142" rx="50" ry="38" fill="#FFA8D2"/><ellipse cx="100" cy="150" rx="29" ry="23" fill="#fff"/><circle cx="100" cy="96" r="50" fill="#FFE3EF"/><circle cx="100" cy="96" r="50" fill="none"/>'+eyes+cheeks+'<ellipse cx="100" cy="106" rx="5" ry="3.5" fill="#FF6B9D"/><path d="M100 110 V114 M100 114 Q94 120 88 115 M100 114 Q106 120 112 115" fill="none" stroke="#20303A" stroke-width="2.2" stroke-linecap="round"/><g><circle cx="66" cy="52" r="7" fill="#FF6B9D"/><circle cx="78" cy="46" r="7" fill="#FF8FB1"/><circle cx="72" cy="58" r="7" fill="#FFB3CD"/><circle cx="72" cy="51" r="3" fill="#FFD93D"/></g><path d="M78 136 Q100 144 122 136 L118 152 Q100 158 82 152 Z" fill="#FFD93D"/>'+crown+'</svg>';
+ if(id==='inu') return '<svg viewBox="0 0 200 200" role="img" aria-label="たいよういぬ">'+shadow+spark+'<ellipse cx="46" cy="88" rx="16" ry="30" fill="#B96A2B" transform="rotate(18 46 88)"/><ellipse cx="154" cy="88" rx="16" ry="30" fill="#B96A2B" transform="rotate(-18 154 88)"/><ellipse cx="100" cy="142" rx="52" ry="39" fill="#FFB347"/><ellipse cx="100" cy="150" rx="30" ry="24" fill="#FFF3D6"/><circle cx="100" cy="92" r="52" fill="#FFC46B"/><ellipse cx="100" cy="108" rx="26" ry="19" fill="#FFF3D6"/>'+eyes+cheeks+'<ellipse cx="100" cy="102" rx="8" ry="6" fill="#20303A"/><path d="M100 108 V114 Q100 121 92 118 M100 114 Q100 121 108 118" fill="none" stroke="#20303A" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="100" cy="124" rx="7" ry="9" fill="#FF8FA3"/><path d="M62 132 L138 132 L124 154 Q100 162 76 154 Z" fill="#FF6B4A"/><circle cx="100" cy="143" r="4" fill="#FFD93D"/><circle cx="132" cy="58" r="10" fill="#FFD93D" opacity=".9"/><path d="M132 42 V44 M132 74 V72 M116 58 H118 M146 58 H148" stroke="#E9A426" stroke-width="2" stroke-linecap="round"/>'+crown+babyBow+'</svg>';
+ if(id==='pengin') return '<svg viewBox="0 0 200 200" role="img" aria-label="そらペンギン">'+shadow+spark+'<ellipse cx="100" cy="112" rx="56" ry="66" fill="#3A8FD9"/><ellipse cx="100" cy="128" rx="36" ry="46" fill="#fff"/><ellipse cx="52" cy="118" rx="12" ry="28" fill="#2F7FC2" transform="rotate(14 52 118)"/><ellipse cx="148" cy="118" rx="12" ry="28" fill="#2F7FC2" transform="rotate(-14 148 118)"/><ellipse cx="82" cy="96" rx="9" ry="12" fill="#20303A"/><ellipse cx="118" cy="96" rx="9" ry="12" fill="#20303A"/><circle cx="85" cy="91" r="3.5" fill="#fff"/><circle cx="121" cy="91" r="3.5" fill="#fff"/>'+cheeks+'<path d="M88 108 L112 108 L100 120 Z" fill="#FF9F2E" stroke="#E07F12" stroke-width="2" stroke-linejoin="round"/><ellipse cx="78" cy="176" rx="14" ry="6" fill="#FF9F2E"/><ellipse cx="122" cy="176" rx="14" ry="6" fill="#FF9F2E"/><path d="M58 62 Q100 48 142 62 L138 78 Q100 66 62 78 Z" fill="#FF6B4A"/><rect x="128" y="66" width="10" height="22" rx="4" fill="#FF6B4A"/><path d="M100 28 l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#BDEFFF" stroke="#6EC6E8" stroke-width="1.5"/>'+crown+'</svg>';
+ if(id==='panda') return '<svg viewBox="0 0 200 200" role="img" aria-label="たけパンダ">'+shadow+spark+'<circle cx="56" cy="48" r="20" fill="#20303A"/><circle cx="144" cy="48" r="20" fill="#20303A"/><circle cx="56" cy="48" r="9" fill="#4A5A63"/><circle cx="144" cy="48" r="9" fill="#4A5A63"/><ellipse cx="100" cy="142" rx="52" ry="40" fill="#fff" stroke="#D7E8EE" stroke-width="2"/><ellipse cx="100" cy="148" rx="30" ry="25" fill="#EAF7EE"/><ellipse cx="52" cy="138" rx="13" ry="22" fill="#20303A" transform="rotate(20 52 138)"/><ellipse cx="148" cy="138" rx="13" ry="22" fill="#20303A" transform="rotate(-20 148 138)"/><circle cx="100" cy="94" r="54" fill="#fff" stroke="#D7E8EE" stroke-width="2"/><ellipse cx="80" cy="94" rx="13" ry="16" fill="#20303A" transform="rotate(-14 80 94)"/><ellipse cx="120" cy="94" rx="13" ry="16" fill="#20303A" transform="rotate(14 120 94)"/><circle cx="82" cy="92" r="5" fill="#fff"/><circle cx="118" cy="92" r="5" fill="#fff"/><circle cx="83" cy="91" r="2.4" fill="#20303A"/><circle cx="117" cy="91" r="2.4" fill="#20303A"/>'+cheeks+'<ellipse cx="100" cy="106" rx="6" ry="4.5" fill="#20303A"/>'+mouth+'<path d="M74 34 Q100 14 128 32 Q104 28 84 44 Q76 40 74 34" fill="#57C96B"/><path d="M100 28 Q108 10 126 12 Q116 26 100 28" fill="#3FAE4E"/><path d="M70 134 Q100 144 130 134 L126 150 Q100 158 74 150 Z" fill="#57C96B"/>'+crown+'</svg>';
+ return '<svg viewBox="0 0 200 200" role="img" aria-label="ほしドラゴン">'+shadow+spark+'<path d="M44 96 Q14 84 22 58 Q44 62 54 78 Z" fill="#C9A8FF"/><path d="M156 96 Q186 84 178 58 Q156 62 146 78 Z" fill="#C9A8FF"/><path d="M150 142 Q182 136 176 112 Q192 132 172 156 Q156 168 142 156 Z" fill="#8B6FD6"/><path d="M172 122 l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#FFD93D"/><path d="M66 36 L58 14 L80 24 Z" fill="#FFD93D" stroke="#D99A16" stroke-width="2" stroke-linejoin="round"/><path d="M134 36 L142 14 L120 24 Z" fill="#FFD93D" stroke="#D99A16" stroke-width="2" stroke-linejoin="round"/><ellipse cx="100" cy="140" rx="52" ry="40" fill="#9B7EDE"/><ellipse cx="100" cy="148" rx="28" ry="25" fill="#DFF7EC"/><path d="M84 140 H116 M86 152 H114" stroke="#8ED8B8" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="90" r="53" fill="#B79CED"/>'+eyes+cheeks+'<ellipse cx="92" cy="106" rx="3" ry="4" fill="#6B4FB3"/><ellipse cx="108" cy="106" rx="3" ry="4" fill="#6B4FB3"/><path d="M92 116 Q100 122 108 116" fill="none" stroke="#20303A" stroke-width="2.4" stroke-linecap="round"/><path d="M92 118 L94 124 L98 118 M102 118 L106 124 L108 118" fill="#fff" stroke="#E5E5E5" stroke-width="1"/>'+crown+babyBow+'</svg>';
+}
 var FOODS=[
  {emoji:'🍌',name:'バナナ',price:10,exp:10},{emoji:'🍎',name:'りんご',price:10,exp:10},
  {emoji:'🍓',name:'いちご',price:20,exp:20},{emoji:'🍙',name:'おにぎり',price:20,exp:20},
@@ -360,31 +427,205 @@ listening:[
 ]
 };
 
+var Q4={
+tango:[
+ {q:'"yesterday" の意味は？',c:['あした','きのう','今日','毎日'],a:1,ex:'yesterday は「きのう」。'},
+ {q:'"always" の意味は？',c:['ときどき','決して〜ない','いつも','たぶん'],a:2,ex:'always は「いつも」。'},
+ {q:'"weather" の意味は？',c:['天気','季節','温度','ニュース'],a:0,ex:'weather は「天気」。'},
+ {q:'"expensive" の意味は？',c:['安い','高い（値段）','重い','速い'],a:1,ex:'expensive は「値段が高い」。'},
+ {q:'"arrive" の意味は？',c:['出発する','到着する','忘れる','探す'],a:1,ex:'arrive は「到着する」。'},
+ {q:'"beautiful" の意味は？',c:['美しい','有名な','大切な','難しい'],a:0,ex:'beautiful は「美しい」。'}
+],
+bunpou:[
+ {q:'I ___ to the park yesterday.',c:['go','goes','went','going'],a:2,ex:'yesterday があるので過去形 went。'},
+ {q:'She is ___ than me.',c:['tall','taller','tallest','more tall'],a:1,ex:'than の前は比較級 taller。'},
+ {q:'This is the ___ book in the library.',c:['interesting','more interesting','most interesting','interestinger'],a:2,ex:'the の後は最上級 most interesting。'},
+ {q:'I am going ___ a letter tomorrow.',c:['write','to write','writes','wrote'],a:1,ex:'be going to + 動詞の原形。'},
+ {q:'He ___ his homework last night.',c:['finish','finishes','finished','finishing to'],a:2,ex:'last night は過去 finished。'},
+ {q:'You must ___ quiet in the library.',c:['is','are','be','am'],a:2,ex:'must の後は原形 be。'}
+],
+kaiwa:[
+ {q:'How was your trip? への答えは？',c:['It was great!','I am fine.','Here you are.','Yes, I can.'],a:0,ex:'感想を聞かれたら It was great!'},
+ {q:'Shall we go to the park? への答えは？',c:['Yes, let\'s.','Thank you.','It is mine.','I went there.'],a:0,ex:'提案には Yes, let\'s.'},
+ {q:'What time does the movie start? への答えは？',c:['At seven.','On Sunday.','By bus.','Very good.'],a:0,ex:'時刻は At seven.'},
+ {q:'May I come in? への答えは？',c:['Sure. Come in, please.','I am sorry.','See you.','No, I don\'t.'],a:0,ex:'許可には Sure.'},
+ {q:'I won the game! への答えは？',c:['Congratulations!','Good night.','Excuse me.','That\'s mine.'],a:0,ex:'Congratulations! は「おめでとう！」'},
+ {q:'Would you like some tea? への答えは？',c:['Yes, please.','I like tea yesterday.','It was tea.','Tea is drink.'],a:0,ex:'申し出には Yes, please.'}
+],
+narabe:[
+ {q:'正しい文は？「私は昨日テレビを見ました」',c:['I watched TV yesterday.','I yesterday watch TV.','Watched I TV yesterday.','I TV watched is.'],a:0,ex:'I watched TV yesterday.'},
+ {q:'正しい文は？「彼は私より速く走ります」',c:['He runs faster than me.','He faster runs than me.','Runs he faster me than.','He run fast than me.'],a:0,ex:'比較級 faster than 〜'},
+ {q:'正しい文は？「明日雨が降るでしょう」',c:['It will rain tomorrow.','It rain will tomorrow.','Tomorrow rain it is.','It rains will.'],a:0,ex:'will + 原形 rain'},
+ {q:'正しい文は？「窓を開けてもいいですか」',c:['May I open the window?','May open I window the?','I may window open?','Open may I the?'],a:0,ex:'May I 〜? で許可を求める。'},
+ {q:'正しい文は？「彼女は歌うことが好きです」',c:['She likes singing.','She likes to sings.','Likes she sing.','She singing likes is.'],a:0,ex:'like + 動名詞 singing'},
+ {q:'正しい文は？「これは私が買った本です」※4級範囲',c:['This is the book I bought.','This book is I bought the.','Bought I book this is.','This is book bought I.'],a:0,ex:'語順に注意。'}
+],
+chobun:[
+ {p:'Yesterday, Tom went to the zoo with his family. They saw many animals. Tom liked the pandas best. He took many pictures.',q:'Tomはどこへ行きましたか？',c:['水族館','動物園','公園','博物館'],a:1,ex:'went to the zoo'},
+ {p:'Yesterday, Tom went to the zoo with his family. They saw many animals. Tom liked the pandas best. He took many pictures.',q:'Tomが一番好きだった動物は？',c:['ライオン','ゾウ','パンダ','キリン'],a:2,ex:'liked the pandas best'},
+ {p:'Mika is going to visit Kyoto next week. She wants to see old temples. She will travel by train with her sister.',q:'Mikaはいつ京都へ行きますか？',c:['先週','来週','昨日','来年'],a:1,ex:'next week は来週'},
+ {p:'Mika is going to visit Kyoto next week. She wants to see old temples. She will travel by train with her sister.',q:'交通手段は？',c:['バス','車','電車','飛行機'],a:2,ex:'by train は電車'}
+],
+listening:[
+ {audio:'I went to school yesterday.',q:'聞こえた文の意味は？',c:['私は昨日学校へ行きました','私は明日学校へ行きます','彼は昨日学校へ行きました','私は学校が好きです'],a:0,ex:'went は go の過去形。'},
+ {audio:'She is taller than me.',q:'聞こえた文の意味は？',c:['彼女は私より背が高い','彼女は一番背が高い','私は彼女より高い','彼女は高い建物です'],a:0,ex:'taller than 〜 より高い'},
+ {audio:'It will be sunny tomorrow.',q:'聞こえた文の意味は？',c:['明日は晴れるでしょう','昨日は晴れでした','今日は雨です','明日は雪でしょう'],a:0,ex:'will be sunny tomorrow'},
+ {audio:'May I use your pen?',q:'聞こえた文の意味は？',c:['ペンを使ってもいいですか','ペンを買いましたか','これはあなたのペンですか','ペンを貸してくださいましたか'],a:0,ex:'May I 〜? は許可'}
+]
+};
+var Q3={
+tango:[
+ {q:'"experience" の意味は？',c:['実験','経験','運動','説明'],a:1,ex:'experience は「経験」。'},
+ {q:'"decide" の意味は？',c:['決める','続ける','比べる','集める'],a:0,ex:'decide to do で「〜することに決める」。'},
+ {q:'"environment" の意味は？',c:['環境','政府','文化','情報'],a:0,ex:'environment は「環境」。'},
+ {q:'"important" の意味は？',c:['有名な','重要な','可能な','安全な'],a:1,ex:'important は「重要な」。'},
+ {q:'"invite" の意味は？',c:['招待する','紹介する','発明する','面接する'],a:0,ex:'invite は「招待する」。'},
+ {q:'"foreign" の意味は？',c:['外国の','有名な','将来の','自由な'],a:0,ex:'foreign は「外国の」。'}
+],
+bunpou:[
+ {q:'This book ___ by many students.',c:['reads','is read','read','reading'],a:1,ex:'受動態 is read by 〜'},
+ {q:'I have ___ in Osaka for five years.',c:['live','lived','living','lives'],a:1,ex:'現在完了 have lived'},
+ {q:'The boy ___ is playing soccer is my brother.',c:['which','who','what','whose'],a:1,ex:'人なので関係代名詞 who'},
+ {q:'She was ___ when I called.',c:['sleep','sleeps','sleeping','slept yesterday only'],a:2,ex:'過去進行形 was sleeping'},
+ {q:'I want ___ a doctor in the future.',c:['be','to be','being only','am'],a:1,ex:'want to be'},
+ {q:'English ___ in many countries.',c:['speaks','is spoken','speak','speaking'],a:1,ex:'受動態 is spoken'}
+],
+kaiwa:[
+ {q:'How long have you studied English? への答えは？',c:['For three years.','At school.','Very well.','Yes, I have.'],a:0,ex:'期間は For three years.'},
+ {q:'Could you tell me the way to the station? への答えは？',c:['Go straight and turn left.','Yes, I could yesterday.','The station is mine.','I am a station.'],a:0,ex:'道案内の答え方'},
+ {q:'What were you doing at eight last night? への答えは？',c:['I was reading a book.','I read books every day.','I will read tomorrow.','I am reading now only.'],a:0,ex:'過去進行形で答える'},
+ {q:'Have you ever been to Tokyo? への答えは？',c:['Yes, I have.','Yes, I do.','Yes, I am.','Yes, I did yesterday only.'],a:0,ex:'Have you ever...? には Yes, I have.'},
+ {q:'I\'m sorry I\'m late. への答えは？',c:['That\'s all right. Hurry in.','You are welcome to be late.','Good night.','Here you are book.'],a:0,ex:'That\'s all right. は大丈夫'},
+ {q:'Which do you like better, tea or coffee? への答えは？',c:['I like tea better.','I like both yesterday.','Tea is better me.','Better tea likes I.'],a:0,ex:'I like 〜 better.'}
+],
+narabe:[
+ {q:'正しい文は？「この本は多くの生徒に読まれています」',c:['This book is read by many students.','This book reads by many students.','Is read book this by students many is.','Many students is read this book.'],a:0,ex:'受動態の語順'},
+ {q:'正しい文は？「私は3年間英語を勉強しています」',c:['I have studied English for three years.','I studied English have for years three is.','Have I English studied three for.','I am study English for three years yesterday.'],a:0,ex:'現在完了 have studied'},
+ {q:'正しい文は？「サッカーをしている少年は私の弟です」',c:['The boy who is playing soccer is my brother.','The boy is playing soccer who brother my is.','Who the boy playing is my brother soccer.','My brother boy who soccer is.'],a:0,ex:'関係代名詞 who'},
+ {q:'正しい文は？「彼女は医者になりたいです」',c:['She wants to be a doctor.','She wants be doctor to.','Wants she doctor be to.','She to be wants doctor a.'],a:0,ex:'want to be'}
+],
+chobun:[
+ {p:'Yuki has lived in Canada for two years. She studies English every day and has made many friends. She says living in a foreign country is a great experience.',q:'Yukiはカナダに何年住んでいますか？',c:['1年','2年','3年','5年'],a:1,ex:'for two years'},
+ {p:'Yuki has lived in Canada for two years. She studies English every day and has made many friends. She says living in a foreign country is a great experience.',q:'Yukiが素晴らしいと言っているのは？',c:['英語のテスト','外国で暮らすこと','友達を作ることだけ','カナダの天気'],a:1,ex:'living in a foreign country'},
+ {p:'The new library was built last year. It is used by many people in the town. There are books written in English and Japanese.',q:'図書館はいつ建てられましたか？',c:['今年','昨年','3年前','来年'],a:1,ex:'was built last year'}
+],
+listening:[
+ {audio:'I have lived here for three years.',q:'聞こえた文の意味は？',c:['私はここに3年間住んでいます','私は3年前にここへ来ます','彼は3年間住んでいました','私は3年間旅行しました'],a:0,ex:'現在完了 have lived'},
+ {audio:'This letter was written by Ken.',q:'聞こえた文の意味は？',c:['この手紙はケンによって書かれました','ケンは手紙を読みました','この手紙はケンへ送られます','ケンは手紙を買いました'],a:0,ex:'受動態 was written by'},
+ {audio:'Have you ever seen this movie?',q:'聞こえた文の意味は？',c:['この映画を見たことがありますか','この映画を見ますか（明日）','この映画は面白いですか','映画館へ行きましたか'],a:0,ex:'Have you ever 〜? 経験'}
+]
+};
+var QPRE2={
+tango:[
+ {q:'"government" の意味は？',c:['政府','環境','文化','経済'],a:0,ex:'government は「政府」。'},
+ {q:'"achieve" の意味は？',c:['達成する','避ける','認める','増やす'],a:0,ex:'achieve は「達成する」。'},
+ {q:'"recently" の意味は？',c:['最近','ついに','特に','おそらく'],a:0,ex:'recently は「最近」。'},
+ {q:'"reduce" の意味は？',c:['減らす','生産する','保護する','発展する'],a:0,ex:'reduce は「減らす」。'},
+ {q:'"culture" の意味は？',c:['文化','習慣だけ','農業','技術'],a:0,ex:'culture は「文化」。'},
+ {q:'"pollution" の意味は？',c:['汚染','人口','解決','資源'],a:0,ex:'pollution は「汚染」。'}
+],
+bunpou:[
+ {q:'If it ___ tomorrow, we will stay home.',c:['rains','rained','will rain','would rain only'],a:0,ex:'条件を表す if 節は現在形 rains（高校レベル）'},
+ {q:'The man ___ I met yesterday was very kind.',c:['who','whom / that','which only','what'],a:1,ex:'目的格の関係代名詞'},
+ {q:'I don\'t know ___ he will come.',c:['whether','weather only','what time is','who is'],a:0,ex:'whether は「〜かどうか」。'},
+ {q:'___ in the park, I saw a beautiful bird.',c:['Walk','Walking','Walked yesterday','To walks'],a:1,ex:'分詞構文 Walking'},
+ {q:'She had her hair ___ yesterday.',c:['cut','cuts','cutting only now','to cut tomorrow'],a:0,ex:'使役 have + O + 過去分詞 cut'},
+ {q:'This is the reason ___ I was late.',c:['why','which is time','what','who'],a:0,ex:'関係副詞 why'}
+],
+kaiwa:[
+ {q:'Do you mind if I open the window? への答え（許可）は？',c:['Not at all.','Yes, I mind a lot always.','Window is mine.','I opened yesterday.'],a:0,ex:'Not at all. は「どうぞ（全然構いません）」。'},
+ {q:'I wonder if you could help me. はどんな気持ち？',c:['手伝ってもらえないかという丁寧な依頼','命令','謝罪','招待の断り'],a:0,ex:'I wonder if... は丁寧な依頼'},
+ {q:'It is said that English is important. の意味は？',c:['英語は重要だと言われている','英語を話すと言った','重要だと言うべきだ','英語は重要ではない'],a:0,ex:'It is said that 〜'},
+ {q:'Would you mind waiting a moment? への答えは？',c:['Of course not.','Yes, I waited yesterday.','Moment is mine.','I mind to wait book.'],a:0,ex:'Of course not. で承諾'}
+],
+narabe:[
+ {q:'正しい文は？「彼が来るかどうか分かりません」',c:['I don\'t know whether he will come.','I don\'t know whether will he come is.','Whether he come I know don\'t.','I know not whether come he will book.'],a:0,ex:'whether 節の語順'},
+ {q:'正しい文は？「公園を歩いているとき、美しい鳥を見ました」',c:['Walking in the park, I saw a beautiful bird.','Walked in park, bird I saw beautiful is.','I walking park saw bird the is.','Saw I bird walking park in the.'],a:0,ex:'分詞構文'}
+],
+chobun:[
+ {p:'In recent years, many people have become interested in protecting the environment. They try to reduce plastic waste and save energy. Small actions by each person can make a big difference.',q:'人々が減らそうとしているのは？',c:['エネルギーだけ','プラスチックごみ','環境への関心','大きな違い'],a:1,ex:'reduce plastic waste'},
+ {p:'In recent years, many people have become interested in protecting the environment. They try to reduce plastic waste and save energy. Small actions by each person can make a big difference.',q:'本文の主張に合うのは？',c:['一人一人の小さな行動が大きな変化になる','政府だけが環境を守れる','プラスチックは増やすべきだ','エネルギーは無限である'],a:0,ex:'Small actions ... can make a big difference.'},
+ {p:'Learning a foreign language is not easy, but it helps us understand different cultures. If we can communicate with people from other countries, we can learn new ways of thinking.',q:'外国語学習の利点として挙げられているのは？',c:['テストで満点を取ること','異なる文化を理解すること','旅行が無料になること','文法が簡単になること'],a:1,ex:'understand different cultures'}
+],
+listening:[
+ {audio:'If it rains tomorrow, we will stay at home.',q:'聞こえた文の意味は？',c:['明日雨が降れば家にいます','昨日雨だったので家にいました','明日は晴れるでしょう','雨の日は出かけます'],a:0,ex:'条件文 If it rains...'},
+ {audio:'It is important to protect the environment.',q:'聞こえた文の意味は？',c:['環境を守ることは重要です','環境は重要だと言いました','守ることが難しいです','環境問題は終わりました'],a:0,ex:'It is important to 〜'}
+]
+};
+var Q_BY_GRADE={g5:Q,g4:Q4,g3:Q3,gpre2:QPRE2};
+function currentQ(){return Q_BY_GRADE[state&&state.grade?state.grade:'g5']||Q;}
+function currentGrade(){return gradeObj(state&&state.grade?state.grade:'g5');}
+
 var state=null;
-function defaultState(){return{partner:null,name:'',coins:0,exp:0,total:0,correct:0,byCat:{},mistakes:[],history:[]};}
+function defaultState(){return{partner:null,name:'',grade:'g5',coins:0,exp:0,total:0,correct:0,byCat:{},mistakes:[],history:[]};}
 state=defaultState();
 var selectedPartner=null;
+var selectedGrade='g5';
 
 function stage(){ if(state.exp>=300) return{key:'adult',label:'おとな',next:null}; if(state.exp>=100) return{key:'child',label:'こども',next:300-state.exp}; return{key:'baby',label:'あかちゃん',next:100-state.exp}; }
 function partnerObj(){ return PARTNERS.find(function(p){return p.id===state.partner;})||PARTNERS[0]; }
 
+function renderGradeGrids(){
+ function fill(elId,current,onPick){
+   var g=document.getElementById(elId); if(!g) return; g.innerHTML='';
+   GRADES.forEach(function(gr){
+     var b=document.createElement('button'); b.type='button'; b.className='grade-btn'+(current===gr.id?' selected':'');
+     b.innerHTML='<span class="grade-badge" style="background:'+gr.color+'">'+gr.label+'</span><br><strong>'+gr.level+' ・ '+gr.vocab+'</strong><br><span class="small">'+gr.desc+'</span>';
+     b.onclick=function(){onPick(gr.id);};
+     g.appendChild(b);
+   });
+ }
+ fill('gradeGridSetup',selectedGrade,function(id){selectedGrade=id;renderGradeGrids();updateSetupGradeText();});
+ fill('gradeGridRecord',(state&&state.grade)||selectedGrade,function(id){
+   var sel=document.getElementById('gradeSelect'); if(sel) sel.value=id;
+   document.getElementById('gradeChangeMsg').textContent=gradeObj(id).label+' が選ばれています。「この級に変更する」を押してね。'; document.getElementById('gradeChangeMsg').style.color='var(--muted)';
+   // highlight in record grid
+   document.querySelectorAll('#gradeGridRecord .grade-btn').forEach(function(el,i){el.classList.toggle('selected',GRADES[i].id===id);});
+ });
+ var sel=document.getElementById('gradeSelect');
+ if(sel && !sel.options.length){ GRADES.forEach(function(gr){var o=document.createElement('option');o.value=gr.id;o.textContent=gr.label+'（'+gr.level+'・'+gr.vocab+'）';sel.appendChild(o);}); }
+ if(sel) sel.value=(document.querySelector('#gradeGridRecord .grade-btn.selected')? state.grade: state.grade)||state.grade||selectedGrade;
+ var about=document.getElementById('gradeAboutBox');
+ if(about){ about.innerHTML=GRADES.map(function(gr){return '<div class="kv"><span><span class="grade-badge" style="background:'+gr.color+'">'+gr.label+'</span> '+gr.level+'</span><strong style="text-align:right;max-width:55%">'+gr.desc+'</strong></div><p class="small" style="margin:2px 0 8px">'+gr.detail+' 目安語彙：'+gr.vocab+'</p>';}).join(''); }
+ updateSetupGradeText();
+}
+function updateSetupGradeText(){
+ var gr=gradeObj(selectedGrade);
+ var d=document.getElementById('gradeDetailSetup'); if(d) d.textContent='選んでいる級：'+gr.label+'（'+gr.level+'）― '+gr.detail;
+ var tag=document.getElementById('setupGradeTag'); if(tag) tag.textContent=gr.label+' ・ 家族共有版（クラウド自動同期）';
+}
 function renderPartners(){
  var g=document.getElementById('partnerGrid'); g.innerHTML='';
  PARTNERS.forEach(function(p){
    var b=document.createElement('button'); b.className='partner-btn'+(selectedPartner===p.id?' selected':'');
-   b.innerHTML='<span class="big-emoji">'+p.emoji+'</span><strong style="display:block;text-align:center">'+p.name+'</strong><span class="small" style="display:block;text-align:center">'+p.desc+'</span>';
+   b.innerHTML='<div class="char-art">'+partnerSVG(p.id,'child')+'</div><strong style="display:block;text-align:center">'+p.name+'</strong><span class="small" style="display:block;text-align:center">'+p.desc+'</span>';
    b.onclick=function(){selectedPartner=p.id;renderPartners();};
    g.appendChild(b);
  });
 }
 renderPartners();
+renderGradeGrids();
 
 document.getElementById('startBtn').onclick=function(){
  var name=document.getElementById('nameInput').value.trim();
  var msg=document.getElementById('setupMsg');
  if(!selectedPartner){msg.textContent='あいぼうを えらんでね。';return;}
  if(!name){msg.textContent='なまえを つけてね。';return;}
- state.partner=selectedPartner; state.name=name; saveProgress(); enterApp();
+ state.partner=selectedPartner; state.name=name; state.grade=selectedGrade||'g5'; saveProgress(); enterApp();
+};
+var changeBtn=document.getElementById('changeGradeBtn');
+if(changeBtn) changeBtn.onclick=function(){
+ var sel=document.getElementById('gradeSelect');
+ var newId=sel?sel.value:state.grade;
+ // also respect highlighted record grid if user clicked it and it differs? select is source of truth (synced in fill onclick)
+ if(!gradeObj(newId)){return;}
+ if(newId===state.grade){document.getElementById('gradeChangeMsg').textContent='すでに '+gradeObj(newId).label+' です。';document.getElementById('gradeChangeMsg').style.color='var(--muted)';return;}
+ state.grade=newId; selectedGrade=newId;
+ saveProgress(); renderAll(); renderGradeGrids();
+ // re-sync select after re-render
+ var s2=document.getElementById('gradeSelect'); if(s2) s2.value=newId;
+ document.getElementById('gradeChangeMsg').textContent=gradeObj(newId).label+' に変更しました！次の問題から新しい級の問題が出ます。あいぼうと記録はそのままです。';
+ document.getElementById('gradeChangeMsg').style.color='var(--green)';
 };
 function enterApp(){
  document.getElementById('screen-setup').classList.remove('active');
@@ -396,8 +637,14 @@ function renderAll(){
  document.getElementById('coinLabel').textContent=state.coins;
  document.getElementById('expLabel').textContent=state.exp;
  var st=stage(); document.getElementById('stageLabel').textContent=st.label;
+ var gr=currentGrade();
+ var gl=document.getElementById('gradeLabel'); if(gl){gl.textContent=gr.label; gl.style.borderColor=gr.color;}
+ var hg=document.getElementById('homeGradeLabel'); if(hg) hg.textContent=gr.label+'（'+gr.level+'・'+gr.desc+'）';
+ var qb=document.getElementById('quizGradeBadge'); if(qb){qb.textContent=gr.label; qb.style.background=gr.color;}
+ var cg=document.getElementById('currentGradeLabel'); if(cg) cg.textContent=gr.label+'（'+gr.level+'）';
+ var gs=document.getElementById('gradeSelect'); if(gs) gs.value=state.grade||'g5';
  var po=partnerObj();
- document.getElementById('heroEmoji').textContent=po.emoji;
+ var heroArt=document.getElementById('heroArt'); if(heroArt) heroArt.innerHTML=partnerSVG(po.id,st.key);
  document.getElementById('heroName').textContent=state.name+'（'+po.name+'） ・ '+st.label;
  var hero=document.getElementById('partnerHero'); hero.className='partner-hero '+st.key;
  document.getElementById('nextLabel').textContent= st.next===null?'さいだいまで 育ったよ！':'あと '+st.next+' EXP';
@@ -431,7 +678,8 @@ function startQuiz(catId,pool){
  var list;
  if(pool){ list=pool.slice(); }
  else{
-   list=Q[catId].map(function(q,idx){return Object.assign({},q,{cat:catId,idx:idx});});
+   var bank=currentQ()[catId]||[];
+   list=bank.map(function(q,idx){return Object.assign({},q,{cat:catId,idx:idx,grade:state.grade||'g5'});});
    list=shuffle(list).slice(0,5);
  }
  if(list.length===0){alertMsg('もんだいが ありません');return;}
@@ -442,7 +690,7 @@ function alertMsg(m){document.getElementById('shopMsg').textContent=m;}
 function renderQ(){
  var q=session.list[session.pos]; session.answered=false;
  var cat=CATS.find(function(c){return c.id===(q.cat||session.cat);});
- document.getElementById('playCat').textContent=cat?cat.label:'ふくしゅう';
+ document.getElementById('playCat').textContent=(gradeObj(q.grade||state.grade||'g5').label)+' ・ '+(cat?cat.label:'ふくしゅう');
  document.getElementById('playStep').textContent=session.pos+1;
  document.getElementById('playTotal').textContent=session.list.length;
  document.getElementById('playScore').textContent=session.score;
@@ -475,14 +723,12 @@ function answer(btn,ok,q){
  if(ok){
    btn.classList.add('correct'); session.score++; state.correct++; bc.c++; state.coins+=10;
    fb.className='feedback ok'; fb.textContent='⭕ せいかい！ +10コイン　'+(q.ex||'');
-   // remove from mistakes if present
-   state.mistakes=state.mistakes.filter(function(m){return !(m.cat===(q.cat||session.cat)&&m.idx===q.idx);});
+   state.mistakes=state.mistakes.filter(function(m){return !(m.cat===(q.cat||session.cat)&&m.idx===q.idx&&(m.grade||'g5')===(q.grade||state.grade||'g5'));});
  }else{
    btn.classList.add('wrong');
-   // highlight correct
    fb.className='feedback ng'; fb.textContent='❌ おしい！ 正解は「'+q.c[q.a]+'」　'+(q.ex||'');
-   var key={cat:q.cat||session.cat,idx:q.idx};
-   if(!state.mistakes.some(function(m){return m.cat===key.cat&&m.idx===key.idx;})) state.mistakes.push(key);
+   var key={cat:q.cat||session.cat,idx:q.idx,grade:q.grade||state.grade||'g5'};
+   if(!state.mistakes.some(function(m){return m.cat===key.cat&&m.idx===key.idx&&(m.grade||'g5')===key.grade;})) state.mistakes.push(key);
  }
  document.getElementById('playScore').textContent=session.score;
  saveProgress();
@@ -502,13 +748,17 @@ function finishQuiz(){
  document.getElementById('resultTitle').textContent= sc===total?'パーフェクト！': sc>=3?'よく がんばったね！':'おつかれさま！';
  document.getElementById('resultText').textContent=total+'もん中 '+sc+'もん せいかい ・ '+(sc*10)+'コイン ゲット！';
  document.getElementById('resultSub').textContent= sc<total?'まちがえた問題は「まちがい ふくしゅう」に 入ったよ。':'この調子で 次のカテゴリにも 挑戦しよう。';
- state.history.push({date:new Date().toISOString(),cat:session.cat,score:sc,total:total});
+ state.history.push({date:new Date().toISOString(),cat:session.cat,grade:state.grade||'g5',score:sc,total:total});
  saveProgress();
  session=null; showScreen('result'); renderAll();
 }
 document.getElementById('reviewBtn').onclick=function(){
  if(state.mistakes.length===0){document.getElementById('mistakeCount').textContent='0（ふくしゅうする問題は まだありません）';return;}
- var pool=state.mistakes.map(function(m){var q=Q[m.cat][m.idx]; return Object.assign({},q,{cat:m.cat,idx:m.idx});});
+ // 今の級のミスを優先し、なければ全級から
+ var cur=state.mistakes.filter(function(m){return (m.grade||'g5')===(state.grade||'g5');});
+ var use=cur.length?cur:state.mistakes;
+ var pool=use.map(function(m){var bank=(Q_BY_GRADE[m.grade||'g5']||Q)[m.cat]; var q=bank&&bank[m.idx]; if(!q) return null; return Object.assign({},q,{cat:m.cat,idx:m.idx,grade:m.grade||'g5'});}).filter(Boolean);
+ if(!pool.length){document.getElementById('mistakeCount').textContent='復習できる問題がありません';return;}
  startQuiz('review',shuffle(pool).slice(0,5));
 };
 
@@ -527,7 +777,6 @@ function buyFood(f){
  if(state.coins<f.price){msg.textContent='コインが たりないよ。もんだいを 解いて あつめよう！';msg.style.color='var(--coral)';return;}
  state.coins-=f.price; state.exp+=f.exp; saveProgress();
  msg.textContent=state.name+' は '+f.name+' を たべたよ！ EXP +'+f.exp; msg.style.color='var(--green)';
- var hero=document.getElementById('heroEmoji');
  renderAll(); showScreen('home');
  var h=document.getElementById('partnerHero'); h.classList.remove('eating'); void h.offsetWidth; h.classList.add('eating');
  document.getElementById('shopMsg').textContent='';
@@ -540,13 +789,14 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(ch){retu
 function sanitizeState(ns){
  var clean=defaultState();
  clean.partner= PARTNERS.some(function(p){return p.id===ns.partner;})? ns.partner : null;
+ clean.grade= GRADES.some(function(g){return g.id===ns.grade;})? ns.grade : 'g5';
  clean.name= typeof ns.name==='string'? ns.name.slice(0,20):'';
  clean.coins= Number.isFinite(+ns.coins)? Math.max(0,Math.floor(+ns.coins)):0;
  clean.exp= Number.isFinite(+ns.exp)? Math.max(0,Math.floor(+ns.exp)):0;
  clean.total= Number.isFinite(+ns.total)? Math.max(0,Math.floor(+ns.total)):0;
  clean.correct= Number.isFinite(+ns.correct)? Math.max(0,Math.floor(+ns.correct)):0;
  if(ns.byCat && typeof ns.byCat==='object'){ CATS.forEach(function(c){ var d=ns.byCat[c.id]; if(d) clean.byCat[c.id]={t:Math.max(0,Math.floor(+d.t)||0),c:Math.max(0,Math.floor(+d.c)||0)}; }); }
- if(Array.isArray(ns.mistakes)){ clean.mistakes=ns.mistakes.filter(function(m){return m&&Q[m.cat]&&Number.isInteger(m.idx)&&Q[m.cat][m.idx];}).slice(0,200); }
+ if(Array.isArray(ns.mistakes)){ clean.mistakes=ns.mistakes.filter(function(m){ if(!m) return false; var gr=GRADES.some(function(g){return g.id===m.grade;})?m.grade:'g5'; var bank=Q_BY_GRADE[gr]; return bank&&bank[m.cat]&&Number.isInteger(m.idx)&&bank[m.cat][m.idx]; }).map(function(m){return{cat:m.cat,idx:m.idx,grade:GRADES.some(function(g){return g.id===m.grade;})?m.grade:'g5'};}).slice(0,200); }
  if(Array.isArray(ns.history)){ clean.history=ns.history.slice(0,100); }
  return clean;
 }
@@ -555,6 +805,7 @@ function renderStats(){
  var rate=state.total? Math.round(state.correct/state.total*100):0;
  box.innerHTML=
   '<div class="kv"><span>あいぼう</span><strong>'+esc(state.name||'-')+'（'+esc(partnerObj().name)+'）／'+esc(stage().label)+'</strong></div>'+
+  '<div class="kv"><span>いまの級</span><strong>'+esc(currentGrade().label)+'（'+esc(currentGrade().level)+'）</strong></div>'+
   '<div class="kv"><span>コイン / EXP</span><strong>'+state.coins+' / '+state.exp+'</strong></div>'+
   '<div class="kv"><span>解いた問題</span><strong>'+state.total+'もん</strong></div>'+
   '<div class="kv"><span>正解</span><strong>'+state.correct+'もん（'+rate+'%）</strong></div>'+
@@ -585,7 +836,7 @@ document.getElementById('copyBtn').onclick=function(){
  else{document.getElementById('exportBox').select(); document.execCommand('copy'); document.getElementById('copyMsg').textContent='コピーしました！';}
 };
 function importFrom(text,msgEl){
- try{ var ns=decodeState(text); if(!ns.partner||!ns.name) throw new Error('bad'); state=sanitizeState(ns); if(!state.partner||!state.name) throw new Error('bad'); selectedPartner=state.partner; saveProgress(); enterApp(); if(msgEl) msgEl.textContent='読み込みました！つづきから遊べます。クラウドにも保存しました。'; return true;}
+ try{ var ns=decodeState(text); if(!ns.partner||!ns.name) throw new Error('bad'); state=sanitizeState(ns); if(!state.partner||!state.name) throw new Error('bad'); selectedPartner=state.partner; selectedGrade=state.grade||'g5'; renderGradeGrids(); saveProgress(); enterApp(); if(msgEl) msgEl.textContent='読み込みました！つづきから遊べます。クラウドにも保存しました。'; return true;}
  catch(e){ if(msgEl) msgEl.textContent='コードが正しくありません。全体をコピーできているか確認してください。'; return false;}
 }
 document.getElementById('importBtn').onclick=function(){importFrom(document.getElementById('importBox').value,document.getElementById('importMsg'));};
@@ -595,7 +846,7 @@ document.getElementById('importSetupBtn').onclick=function(){
 };
 document.getElementById('resetBtn').onclick=function(){
  if(document.getElementById('resetBtn').textContent.indexOf('本当に')===-1){document.getElementById('resetBtn').textContent='本当にリセットする？もう一度押すと消えます';return;}
- state=defaultState(); selectedPartner=null; saveProgress(); renderPartners();
+ state=defaultState(); selectedPartner=null; selectedGrade='g5'; saveProgress(); renderPartners(); renderGradeGrids();
  document.getElementById('app').style.display='none'; document.getElementById('bottomNav').style.display='none';
  document.getElementById('screen-setup').classList.add('active');
  document.getElementById('resetBtn').textContent='リセットする'; window.scrollTo(0,0);
@@ -652,7 +903,7 @@ function loadLocal(){
    var d=JSON.parse(raw); if(!d) return false;
    if(typeof d.code==='string' && d.code) familyCode=d.code;
    if(d.state && d.state.partner && d.state.name){
-     state=sanitizeState(d.state); selectedPartner=state.partner;
+     state=sanitizeState(d.state); selectedPartner=state.partner; selectedGrade=state.grade||'g5';
      localUpdatedAt=Number(d.updatedAt)||0; return true;
    }
    localUpdatedAt=Number(d.updatedAt)||0; return false;
@@ -692,7 +943,7 @@ function applyCloudData(payload){
  var clean=sanitizeState(rest);
  if(!clean.partner || !clean.name) return false;
  applyingRemote=true;
- state=clean; selectedPartner=state.partner; localUpdatedAt=ts;
+ state=clean; selectedPartner=state.partner; selectedGrade=state.grade||'g5'; localUpdatedAt=ts;
  persistLocal();
  applyingRemote=false;
  setSyncStatus('ok','クラウドの新しい記録を読み込みました');
