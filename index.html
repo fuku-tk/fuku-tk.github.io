@@ -86,6 +86,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;b
 .grade-btn.selected{border-color:var(--sky);background:#eaf6ff;box-shadow:0 0 0 3px rgba(42,169,224,.18)}
 @media(prefers-color-scheme:dark){.grade-btn.selected{background:#1d3a4d}}
 .grade-badge{display:inline-block;font-weight:800;font-size:12px;padding:2px 8px;border-radius:999px;color:#fff}
+.profile-list{display:grid;gap:10px}
+.profile-item{display:flex;gap:12px;align-items:center;border:2px solid var(--line);border-radius:16px;padding:10px 12px;background:var(--card)}
+.profile-item.active{border-color:var(--coral);background:#fff3ef}
+@media(prefers-color-scheme:dark){.profile-item.active{background:#3d2c28}}
+.profile-item .char-art{width:60px;height:60px;margin:0;flex:none}
+.profile-meta{flex:1;min-width:0}
+.profile-actions{display:flex;flex-direction:column;gap:6px;flex:none}
+.profile-actions .btn{padding:8px 14px;min-height:40px;font-size:14px}
 select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);color:var(--ink)}
 </style>
 </head>
@@ -96,13 +104,21 @@ select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 1
 <section id="screen-setup" class="screen active">
   <span class="tag" id="setupGradeTag">英検 ・ 家族共有版（クラウド自動同期）</span>
   <h1>English Island へ ようこそ！</h1>
-  <div class="notice" style="margin-bottom:12px"><strong>共有の仕組みについて：</strong>進行データはクラウド（Firebase）に自動保存されます。別の端末で続きを遊ぶときは、その端末で「きろく」画面に表示される<strong>家族コード</strong>を、この家のコードに合わせてください（下の「すでに遊んだことがある人へ」からも入力できます）。クラウドにつながらないときは端末内に保存され、そのまま遊べます。</div>
+  <div class="notice" style="margin-bottom:12px"><strong>共有の仕組みについて：</strong>進行データはクラウド（Firebase）に自動保存されます。別の端末で続きを遊ぶときは、その端末で「きろく」画面に表示される<strong>家族コード</strong>を、この家のコードに合わせてください（下の「すでに遊んだことがある人へ」からも入力できます）。クラウドにつながらないときは端末内に保存され、そのまま遊べます。<br><strong>プロフィール（セーブデータ）は最大4人分まで作れます。</strong>コイン・EXP・記録は1人ずつ別々に残り、家族コードは家の共通キー1つで、全員分がまとめて同期されます。</div>
   <p class="sync-status" style="margin-bottom:10px"><span class="sync-dot syncDot"></span><span class="syncText">クラウドに接続しています…</span></p>
   <p class="lead">あいぼうを えらんで、えいごの もんだいに こたえよう。コインを あつめて ごはんを あげると、あいぼうが 大きく なるよ。</p>
   <p class="small" id="setupGradeDesc">級はいつでも「きろく」画面から変えられます。あいぼう・コイン・成長はそのまま引き継がれます。</p>
 
+  <div class="card" id="profileCardSetup" style="display:none">
+    <h2>だれが あそぶ？（プロフィールを えらんでね）</h2>
+    <p class="small">あそぶ人を選ぶと、その人のあいぼう・コイン・記録で続きから遊べます。コインや記録はプロフィールごとに別々です。</p>
+    <div class="profile-list" id="profileListSetup"></div>
+  </div>
+  <button class="btn btn-ghost btn-block" id="setupBackBtn" style="display:none;margin-bottom:14px">← もどる（あそび中のプロフィールへ）</button>
   <div class="card">
-    <h2>① チャレンジする 級を えらんでね</h2>
+    <h2>あたらしい プロフィールを つくる</h2>
+    <p class="small">はじめての人・きょうだい用にもう1人分作りたいときは、ここから作ってね（最大4人分まで）。</p>
+    <h3>① チャレンジする 級を えらんでね</h3>
     <p class="small">今の学年や目標に合わせて選んでね。あとから変更できます。</p>
     <div class="grade-grid" id="gradeGridSetup"></div>
     <p class="small" id="gradeDetailSetup" style="margin-top:10px;font-weight:700"></p>
@@ -145,6 +161,7 @@ select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 1
     </div>
     <span class="pill" id="stageLabel">あかちゃん</span>
     <span class="pill" id="gradeLabel" style="background:#eaf6ff;border-color:#2aa9e0">英検5級</span>
+    <span class="pill" id="playerLabel">👤 -</span>
     <span class="pill sync-status"><span class="sync-dot syncDot"></span><span class="syncText">接続中…</span></span>
   </div>
 
@@ -162,6 +179,13 @@ select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 1
       <div class="progress"><div id="expBar" style="width:0%"></div></div>
       <p class="small">もんだいに こたえると コイン、ごはんを あげると EXP（けいけんち）が たまるよ。EXP 100で「こども」、300で「おとな」に なるよ。</p>
       <button class="btn btn-primary btn-block" onclick="showScreen('quiz')">もんだいに ちょうせんする →</button>
+    </div>
+    <div class="card">
+      <h3>👧👦 プロフィールを かえる</h3>
+      <p class="small">コイン・EXP・記録は プロフィールごとに 別々です。かえると、その人の続きから遊べます。</p>
+      <div class="profile-list" id="profileListHome"></div>
+      <div style="height:8px"></div>
+      <button class="btn btn-ghost btn-block" onclick="showSetup()">＋ あたらしい プロフィールを つくる</button>
     </div>
     <div class="card">
       <h3>きょうの すすめ方</h3>
@@ -238,6 +262,13 @@ select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 1
       <h3>カテゴリ別 正答率</h3>
       <div id="catStatsBox"></div>
     </div>
+    <div class="card">
+      <h3>👧👦 プロフィール（セーブデータ）</h3>
+      <p class="small">最大4つまで作れます。切り替えると、その子のあいぼう・コイン・EXP・学習記録・まちがいリスト・級で遊べます。家族コードが同じ端末では、全プロフィールがまとめて同期されます。</p>
+      <div class="profile-list" id="profileListRecord"></div>
+      <div style="height:8px"></div>
+      <button class="btn btn-ghost btn-block" onclick="showSetup()">＋ あたらしい プロフィールを つくる</button>
+    </div>
     <div class="card" id="gradeCard">
       <h3>🎯 英検の級を 変更する</h3>
       <p class="small">級を変えると、出題される問題がその級のレベルになります。<strong>あいぼう・コイン・EXP・これまでの成績はそのまま引き継がれます。</strong>変更はクラウドにも自動保存され、家族コードが同じ端末にも反映されます。</p>
@@ -252,7 +283,7 @@ select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 1
     </div>
     <div class="card">
       <h3>家族で データを 共有する（クラウド自動同期）</h3>
-      <p class="small">進行データは Firebase（クラウド）に自動で保存され、家族コードが同じ端末同士では いつも新しい方の記録が使われます。別の端末で続きを遊ぶときは、その端末で下の家族コードを入力してください。</p>
+      <p class="small">進行データは Firebase（クラウド）に自動で保存され、家族コードが同じ端末同士では いつも新しい方の記録が使われます。別の端末で続きを遊ぶときは、その端末で下の家族コードを入力してください。プロフィールは全員分が、この1つの家族コードでまとめて同期されます（奥さん・お子さん全員のデータが両方の端末に出てきます）。</p>
       <p class="sync-status"><span class="sync-dot syncDot"></span><span class="syncText">クラウドに接続しています…</span></p>
       <div style="height:10px"></div>
       <p class="small" style="margin-bottom:4px">この端末の 家族コード</p>
@@ -274,7 +305,7 @@ select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 1
     </div>
     <div class="card">
       <h3>バックアップコード（手動での引き継ぎ）</h3>
-      <p class="small">クラウドが使えないときのための手動方式です。下のコードをコピーして、相手の端末の「コードから読み込む」に貼り付けると、その時点の記録を引き継げます。</p>
+      <p class="small">クラウドが使えないときのための手動方式です。コードには<strong>全プロフィール分</strong>の記録が入っています。下のコードをコピーして、相手の端末の「コードから読み込む」に貼り付けると、その時点の記録を引き継げます。</p>
       <div style="height:10px"></div>
       <button class="btn btn-primary btn-block" id="exportBtn">バックアップコードを 作る</button>
       <div style="height:8px"></div>
@@ -290,9 +321,9 @@ select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 1
       <p class="small" id="importMsg"></p>
     </div>
     <div class="card">
-      <h3>最初から やりなおす</h3>
-      <p class="small">あいぼう・コイン・記録を すべて消して 最初に戻ります。</p>
-      <button class="btn btn-ghost btn-block" id="resetBtn">リセットする</button>
+      <h3>このプロフィールを 消す</h3>
+      <p class="small">いま選んでいるプロフィールの あいぼう・コイン・記録を消します。ほかのプロフィールは そのまま残ります。</p>
+      <button class="btn btn-ghost btn-block" id="resetBtn">このプロフィールを消す</button>
     </div>
     <div class="card">
       <h3>英検の級について</h3>
@@ -559,10 +590,15 @@ function currentGrade(){return gradeObj(state&&state.grade?state.grade:'g5');}
 var state=null;
 function defaultState(){return{partner:null,name:'',grade:'g5',coins:0,exp:0,total:0,correct:0,byCat:{},mistakes:[],history:[]};}
 state=defaultState();
+// プロフィール（セーブデータ）：state は「いま選んでいるプロフィール」への参照として使う
+var MAX_PROFILES=4;
+var profiles=[];
+var activeProfile=0;
 var selectedPartner=null;
 var selectedGrade='g5';
 
-function stage(){ if(state.exp>=300) return{key:'adult',label:'おとな',next:null}; if(state.exp>=100) return{key:'child',label:'こども',next:300-state.exp}; return{key:'baby',label:'あかちゃん',next:100-state.exp}; }
+function stageOf(s){ if(s.exp>=300) return{key:'adult',label:'おとな',next:null}; if(s.exp>=100) return{key:'child',label:'こども',next:300-s.exp}; return{key:'baby',label:'あかちゃん',next:100-s.exp}; }
+function stage(){ return stageOf(state); }
 function partnerObj(){ return PARTNERS.find(function(p){return p.id===state.partner;})||PARTNERS[0]; }
 
 function renderGradeGrids(){
@@ -609,9 +645,13 @@ renderGradeGrids();
 document.getElementById('startBtn').onclick=function(){
  var name=document.getElementById('nameInput').value.trim();
  var msg=document.getElementById('setupMsg');
+ if(profiles.length>=MAX_PROFILES){msg.textContent='プロフィールは '+MAX_PROFILES+'つまでです。「きろく」画面でどれかを消してから作ってね。';return;}
  if(!selectedPartner){msg.textContent='あいぼうを えらんでね。';return;}
  if(!name){msg.textContent='なまえを つけてね。';return;}
- state.partner=selectedPartner; state.name=name; state.grade=selectedGrade||'g5'; saveProgress(); enterApp();
+ var np=defaultState(); np.partner=selectedPartner; np.name=name; np.grade=selectedGrade||'g5';
+ profiles.push(np); activeProfile=profiles.length-1; state=np;
+ document.getElementById('nameInput').value=''; msg.textContent='';
+ saveProgress(); enterApp();
 };
 var changeBtn=document.getElementById('changeGradeBtn');
 if(changeBtn) changeBtn.onclick=function(){
@@ -639,6 +679,7 @@ function renderAll(){
  var st=stage(); document.getElementById('stageLabel').textContent=st.label;
  var gr=currentGrade();
  var gl=document.getElementById('gradeLabel'); if(gl){gl.textContent=gr.label; gl.style.borderColor=gr.color;}
+ var pl=document.getElementById('playerLabel'); if(pl) pl.textContent='👤 '+(state.name||'-')+' のプロフィール';
  var hg=document.getElementById('homeGradeLabel'); if(hg) hg.textContent=gr.label+'（'+gr.level+'・'+gr.desc+'）';
  var qb=document.getElementById('quizGradeBadge'); if(qb){qb.textContent=gr.label; qb.style.background=gr.color;}
  var cg=document.getElementById('currentGradeLabel'); if(cg) cg.textContent=gr.label+'（'+gr.level+'）';
@@ -652,7 +693,7 @@ function renderAll(){
  document.getElementById('expBar').style.width=Math.min(100,Math.max(0,pct))+'%';
  document.getElementById('heroMsg').textContent= st.key==='adult'?'立派に 育ったね！これからも 一緒に 英語を 楽しもう。': st.key==='child'?'だいぶ 大きくなったね。あと少しで おとなだよ。':'いっしょに えいごを がんばろう！';
  document.getElementById('mistakeCount').textContent=state.mistakes.length;
- renderStats(); renderShop();
+ renderStats(); renderShop(); renderProfileLists();
 }
 function showScreen(name){
  ['home','quiz','play','result','shop','record'].forEach(function(s){document.getElementById('screen-'+s).classList.toggle('active',s===name);});
@@ -661,6 +702,83 @@ function showScreen(name){
  if(name==='home'||name==='shop'||name==='record') renderAll();
 }
 document.querySelectorAll('[data-nav]').forEach(function(b){b.onclick=function(){showScreen(b.getAttribute('data-nav'));};});
+
+// ===== プロフィール（セーブデータ） =====
+function showSetup(){
+ session=null;
+ document.getElementById('app').style.display='none';
+ document.getElementById('bottomNav').style.display='none';
+ document.getElementById('screen-setup').classList.add('active');
+ renderPartners(); renderGradeGrids(); renderProfileLists();
+ window.scrollTo(0,0);
+}
+var setupBackBtn=document.getElementById('setupBackBtn');
+if(setupBackBtn) setupBackBtn.onclick=function(){ if(profiles.length) enterApp(); };
+function chooseProfile(i){
+ if(i<0||i>=profiles.length) return;
+ activeProfile=i; state=profiles[i];
+ selectedPartner=state.partner; selectedGrade=state.grade||'g5';
+ session=null;
+ saveProgress(); enterApp();
+}
+function deleteProfile(i){
+ if(i<0||i>=profiles.length) return;
+ profiles.splice(i,1);
+ session=null;
+ if(!profiles.length){
+   activeProfile=0; state=defaultState(); selectedPartner=null; selectedGrade='g5';
+   saveProgress(); showSetup(); return;
+ }
+ if(i<activeProfile) activeProfile--;
+ if(activeProfile>=profiles.length) activeProfile=profiles.length-1;
+ state=profiles[activeProfile]; selectedPartner=state.partner; selectedGrade=state.grade||'g5';
+ saveProgress();
+ if(document.getElementById('app').style.display!=='none'){ renderAll(); showScreen('record'); }
+ else showSetup();
+}
+function fillProfileList(elId,mode){
+ var box=document.getElementById(elId); if(!box) return; box.innerHTML='';
+ if(!profiles.length){ box.innerHTML='<p class="small">まだ プロフィールが ありません。</p>'; return; }
+ profiles.forEach(function(p,i){
+   var po=PARTNERS.find(function(x){return x.id===p.partner;})||PARTNERS[0];
+   var st=stageOf(p);
+   var item=document.createElement('div'); item.className='profile-item'+((mode!=='setup'&&i===activeProfile)?' active':'');
+   var art=document.createElement('div'); art.className='char-art'; art.innerHTML=partnerSVG(po.id,st.key);
+   var meta=document.createElement('div'); meta.className='profile-meta';
+   meta.innerHTML='<strong>'+esc(p.name)+'</strong> <span class="small">（'+esc(po.name)+'）</span><br><span class="small">'+esc(gradeObj(p.grade||'g5').label)+' ・ '+st.label+'<br>🪙 '+p.coins+' コイン ・ ⭐ '+p.exp+' EXP</span>';
+   var act=document.createElement('div'); act.className='profile-actions';
+   if(mode!=='setup'&&i===activeProfile){
+     var tag=document.createElement('span'); tag.className='tag'; tag.textContent='いま あそび中'; act.appendChild(tag);
+   }else{
+     var b=document.createElement('button'); b.type='button'; b.className='btn btn-primary'; b.textContent=(mode==='setup')?'この子で あそぶ':'切りかえる';
+     b.onclick=(function(idx){return function(){chooseProfile(idx);};})(i);
+     act.appendChild(b);
+   }
+   if(mode==='record'){
+     var del=document.createElement('button'); del.type='button'; del.className='btn btn-ghost'; del.textContent='消す';
+     del.onclick=(function(idx,btn){return function(){
+       if(btn.dataset.arm){ deleteProfile(idx); }
+       else{ btn.dataset.arm='1'; btn.textContent='本当に消す？'; setTimeout(function(){btn.dataset.arm='';btn.textContent='消す';},3500); }
+     };})(i,del);
+     act.appendChild(del);
+   }
+   item.appendChild(art); item.appendChild(meta); item.appendChild(act);
+   box.appendChild(item);
+ });
+}
+function renderProfileLists(){
+ fillProfileList('profileListSetup','setup');
+ fillProfileList('profileListHome','app');
+ fillProfileList('profileListRecord','record');
+ var has=profiles.length>0;
+ var pc=document.getElementById('profileCardSetup'); if(pc) pc.style.display=has?'block':'none';
+ var back=document.getElementById('setupBackBtn'); if(back) back.style.display=has?'block':'none';
+ var sb=document.getElementById('startBtn');
+ if(sb){
+   if(profiles.length>=MAX_PROFILES){ sb.disabled=true; sb.textContent='プロフィールは '+MAX_PROFILES+'つまでです'; }
+   else{ sb.disabled=false; sb.textContent=has?'もう1人分 つくって スタート！':'ぼうけん スタート！'; }
+ }
+}
 
 // Categories
 var catGrid=document.getElementById('catGrid');
@@ -819,7 +937,7 @@ function renderStats(){
 
 // Backup code
 function encodeState(){
- var s=JSON.stringify(state);
+ var s=JSON.stringify({v:2,profiles:profiles,active:activeProfile});
  return btoa(unescape(encodeURIComponent(s)));
 }
 function decodeState(code){
@@ -836,7 +954,23 @@ document.getElementById('copyBtn').onclick=function(){
  else{document.getElementById('exportBox').select(); document.execCommand('copy'); document.getElementById('copyMsg').textContent='コピーしました！';}
 };
 function importFrom(text,msgEl){
- try{ var ns=decodeState(text); if(!ns.partner||!ns.name) throw new Error('bad'); state=sanitizeState(ns); if(!state.partner||!state.name) throw new Error('bad'); selectedPartner=state.partner; selectedGrade=state.grade||'g5'; renderGradeGrids(); saveProgress(); enterApp(); if(msgEl) msgEl.textContent='読み込みました！つづきから遊べます。クラウドにも保存しました。'; return true;}
+ try{
+   var ns=decodeState(text);
+   var list=null, act=0;
+   if(ns && Array.isArray(ns.profiles) && ns.profiles.length){
+     list=ns.profiles.map(sanitizeState).filter(function(p){return p.partner&&p.name;});
+     act=Number(ns.active)||0;
+   }else if(ns && ns.partner && ns.name){
+     // 旧形式（1人分）のバックアップコードも読み込める
+     var c=sanitizeState(ns); if(c.partner&&c.name){ list=[c]; act=0; }
+   }
+   if(!list||!list.length) throw new Error('bad');
+   profiles=list.slice(0,MAX_PROFILES);
+   activeProfile=Math.min(Math.max(0,act),profiles.length-1);
+   state=profiles[activeProfile];
+   selectedPartner=state.partner; selectedGrade=state.grade||'g5'; renderGradeGrids(); saveProgress(); enterApp();
+   if(msgEl) msgEl.textContent='読み込みました！全プロフィールを取り込みました。クラウドにも保存しました。'; return true;
+ }
  catch(e){ if(msgEl) msgEl.textContent='コードが正しくありません。全体をコピーできているか確認してください。'; return false;}
 }
 document.getElementById('importBtn').onclick=function(){importFrom(document.getElementById('importBox').value,document.getElementById('importMsg'));};
@@ -845,11 +979,10 @@ document.getElementById('importSetupBtn').onclick=function(){
  if(!ok) document.getElementById('setupMsg').textContent='コードが正しくありません。';
 };
 document.getElementById('resetBtn').onclick=function(){
- if(document.getElementById('resetBtn').textContent.indexOf('本当に')===-1){document.getElementById('resetBtn').textContent='本当にリセットする？もう一度押すと消えます';return;}
- state=defaultState(); selectedPartner=null; selectedGrade='g5'; saveProgress(); renderPartners(); renderGradeGrids();
- document.getElementById('app').style.display='none'; document.getElementById('bottomNav').style.display='none';
- document.getElementById('screen-setup').classList.add('active');
- document.getElementById('resetBtn').textContent='リセットする'; window.scrollTo(0,0);
+ var b=document.getElementById('resetBtn');
+ if(b.textContent.indexOf('本当に')===-1){b.textContent='本当に消す？もう一度押すと このプロフィールが消えます';return;}
+ b.textContent='このプロフィールを消す';
+ deleteProfile(activeProfile);
 };
 
 // ===== Firebase クラウド同期（家族コード方式） =====
@@ -894,7 +1027,7 @@ function renderFamilyCode(){
 // 端末内への保存（クラウドに届かないときの受け皿も兼ねる）
 function persistLocal(){
  try{
-   localStorage.setItem(LS_KEY, JSON.stringify({code:familyCode, updatedAt:localUpdatedAt, state:state}));
+   localStorage.setItem(LS_KEY, JSON.stringify({code:familyCode, updatedAt:localUpdatedAt, profiles:profiles, active:activeProfile}));
  }catch(e){}
 }
 function loadLocal(){
@@ -902,11 +1035,26 @@ function loadLocal(){
    var raw=localStorage.getItem(LS_KEY); if(!raw) return false;
    var d=JSON.parse(raw); if(!d) return false;
    if(typeof d.code==='string' && d.code) familyCode=d.code;
-   if(d.state && d.state.partner && d.state.name){
-     state=sanitizeState(d.state); selectedPartner=state.partner; selectedGrade=state.grade||'g5';
-     localUpdatedAt=Number(d.updatedAt)||0; return true;
+   localUpdatedAt=Number(d.updatedAt)||0;
+   if(Array.isArray(d.profiles) && d.profiles.length){
+     var list=d.profiles.map(sanitizeState).filter(function(p){return p.partner&&p.name;}).slice(0,MAX_PROFILES);
+     if(list.length){
+       profiles=list;
+       activeProfile=Math.min(Math.max(0,Number(d.active)||0),profiles.length-1);
+       state=profiles[activeProfile]; selectedPartner=state.partner; selectedGrade=state.grade||'g5';
+       return true;
+     }
    }
-   localUpdatedAt=Number(d.updatedAt)||0; return false;
+   // 旧形式（1人分）の保存データは、最初のプロフィールとして引き継ぐ
+   if(d.state && d.state.partner && d.state.name){
+     var clean=sanitizeState(d.state);
+     if(clean.partner && clean.name){
+       profiles=[clean]; activeProfile=0; state=clean;
+       selectedPartner=state.partner; selectedGrade=state.grade||'g5';
+       return true;
+     }
+   }
+   return false;
  }catch(e){ return false; }
 }
 
@@ -924,7 +1072,11 @@ function uploadToCloud(){
  if(!cloudReady || !cloudRef) return;
  var ts=localUpdatedAt;
  var payload={};
+ // 旧形式で読む端末向けに「選択中のプロフィール」も従来フィールドへ併記しつつ、全プロフィールをまとめて同期する
  Object.keys(state).forEach(function(k){ payload[k]=state[k]; });
+ payload.v=2;
+ payload.profiles=profiles;
+ payload.activeProfile=activeProfile;
  payload.updatedAt=ts;
  lastUploadedAt=ts;
  cloudRef.set(payload).then(function(){
@@ -939,16 +1091,27 @@ function applyCloudData(payload){
  if(!payload) return false;
  var ts=Number(payload.updatedAt)||0;
  if(ts<=localUpdatedAt) return false;
- var rest={}; Object.keys(payload).forEach(function(k){ if(k!=='updatedAt') rest[k]=payload[k]; });
- var clean=sanitizeState(rest);
- if(!clean.partner || !clean.name) return false;
+ var list=null, act=0;
+ if(Array.isArray(payload.profiles) && payload.profiles.length){
+   list=payload.profiles.map(sanitizeState).filter(function(p){return p.partner&&p.name;}).slice(0,MAX_PROFILES);
+   act=Number(payload.activeProfile)||0;
+ }
+ if(!list || !list.length){
+   // 旧形式（1人分だけ）のクラウドデータは、最初のプロフィールとして引き継ぐ
+   var rest={}; Object.keys(payload).forEach(function(k){ if(k!=='updatedAt'&&k!=='profiles'&&k!=='activeProfile'&&k!=='v') rest[k]=payload[k]; });
+   var clean=sanitizeState(rest);
+   if(!clean.partner || !clean.name) return false;
+   list=[clean]; act=0;
+ }
  applyingRemote=true;
- state=clean; selectedPartner=state.partner; selectedGrade=state.grade||'g5'; localUpdatedAt=ts;
+ profiles=list;
+ activeProfile=Math.min(Math.max(0,act),profiles.length-1);
+ state=profiles[activeProfile]; selectedPartner=state.partner; selectedGrade=state.grade||'g5'; localUpdatedAt=ts;
  persistLocal();
  applyingRemote=false;
  setSyncStatus('ok','クラウドの新しい記録を読み込みました');
  var appVisible=document.getElementById('app').style.display!=='none';
- if(appVisible){ renderAll(); } else { enterApp(); }
+ if(appVisible){ renderAll(); } else { renderProfileLists(); }
  return true;
 }
 
@@ -960,7 +1123,7 @@ function attachCloud(code){
    var val=snap.val();
    if(!val){
      // クラウドにまだ何もなければ、この端末の記録を初回アップロード
-     if(state.partner && state.name){ if(!localUpdatedAt){ localUpdatedAt=Date.now(); persistLocal(); } uploadToCloud(); }
+     if(profiles.length){ if(!localUpdatedAt){ localUpdatedAt=Date.now(); persistLocal(); } uploadToCloud(); }
      return;
    }
    if(Number(val.updatedAt)===lastUploadedAt) return; // 自分が送った分のエコー
@@ -972,10 +1135,10 @@ function attachCloud(code){
 
 function initCloud(){
  // 家族コード：端末に保持し、なければ初回だけ自動生成
- var hadState=loadLocal();
+ loadLocal();
  if(!familyCode){ familyCode=genFamilyCode(); persistLocal(); }
  renderFamilyCode();
- if(hadState){ enterApp(); }
+ renderProfileLists();
  // Firebase 初期化（失敗しても端末保存で遊べる）
  try{
    if(typeof firebase==='undefined') throw new Error('sdk');
@@ -984,7 +1147,7 @@ function initCloud(){
    cloudReady=true;
    try{
      db.ref('.info/connected').on('value', function(s){
-       if(s.val()===true){ if(localUpdatedAt!==lastUploadedAt && state.partner) uploadToCloud(); else setSyncStatus('ok','クラウドとつながっています'); }
+       if(s.val()===true){ if(localUpdatedAt!==lastUploadedAt && profiles.length) uploadToCloud(); else setSyncStatus('ok','クラウドとつながっています'); }
        else setSyncStatus('off','オフラインです（端末に保存します）');
      });
    }catch(e){}
@@ -1010,7 +1173,7 @@ function joinWithCode(rawCode, msgEl){
    attachCloud(familyCode);
    var ok=applyCloudData(val);
    persistLocal();
-   if(ok){ if(msgEl){ msgEl.textContent='読み込みました！家族と同じ続きから遊べます。'; msgEl.style.color='var(--green)'; } }
+   if(ok){ if(msgEl){ msgEl.textContent='読み込みました！家族と同じ続きから遊べます。'; msgEl.style.color='var(--green)'; } enterApp(); }
    else if(msgEl){ msgEl.textContent='クラウドの記録を確認しました（この端末の方が新しいため、そのまま使います）。'; msgEl.style.color='var(--muted)'; }
  }).catch(function(){
    if(msgEl){ msgEl.textContent='クラウドに接続できませんでした。通信環境を確認して、もう一度試してください。'; msgEl.style.color='var(--coral)'; }
@@ -1027,10 +1190,10 @@ document.getElementById('copyCodeBtn').onclick=function(){
 document.getElementById('syncNowBtn').onclick=function(){
  if(!cloudReady){ setSyncStatus('off','クラウド未接続です（端末には保存済み）'); return; }
  setSyncStatus('busy','クラウドと同期しています…');
- if(state.partner && state.name){ localUpdatedAt=Math.max(localUpdatedAt, Date.now()); persistLocal(); uploadToCloud(); }
+ if(profiles.length){ localUpdatedAt=Math.max(localUpdatedAt, Date.now()); persistLocal(); uploadToCloud(); }
  if(cloudRef){ cloudRef.once('value').then(function(snap){ var val=snap.val(); if(val && Number(val.updatedAt)!==lastUploadedAt) applyCloudData(val); }); }
 };
-window.addEventListener('online', function(){ if(cloudReady && state.partner) uploadToCloud(); });
+window.addEventListener('online', function(){ if(cloudReady && profiles.length) uploadToCloud(); });
 window.addEventListener('offline', function(){ setSyncStatus('off','オフラインです（端末に保存します）'); });
 
 initCloud();
