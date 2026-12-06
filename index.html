@@ -45,6 +45,18 @@ p{margin:6px 0}.small{font-size:13px;color:var(--muted)}.lead{font-size:16px}
 .eating .hero-art{animation:bounce .7s ease 2}
 .stage-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;letter-spacing:.04em;padding:3px 8px;border-radius:999px;background:#fff;border:1.5px solid var(--line);margin-top:2px}
 @media(prefers-color-scheme:dark){.stage-badge{background:#243a47}}
+.lv-dots{display:flex;gap:5px;justify-content:center;margin:10px 0 2px;flex-wrap:wrap}
+.lv-dot{width:26px;height:26px;border-radius:50%;background:var(--line);color:var(--muted);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid transparent}
+.lv-dot.done{color:#fff}
+.lv-dot.now{border-color:var(--ink);transform:scale(1.18);box-shadow:0 0 0 3px rgba(255,201,60,.45)}
+@keyframes lvup{0%{transform:scale(1)}30%{transform:scale(1.13) rotate(-2deg)}60%{transform:scale(.96) rotate(1deg)}100%{transform:scale(1)}}
+.levelup .hero-art{animation:lvup .8s ease 2}
+.dress-item{border:2px solid var(--line);border-radius:16px;padding:12px;background:var(--card);text-align:center}
+.dress-item.equipped{border-color:var(--coral);background:#fff3ef}
+@media(prefers-color-scheme:dark){.dress-item.equipped{background:#3d2c28}}
+.dress-item .big{font-size:34px;display:block;line-height:1.2}
+.dress-item button{width:100%;margin-top:8px}
+.lv-badge{display:inline-block;color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:3px 12px;margin-top:2px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;border:none;padding:11px 20px;font-weight:800;text-decoration:none}
 .btn-primary{background:var(--green);color:#fff}.btn-primary:hover{background:var(--green2)}
 .btn-coral{background:var(--coral);color:#fff}.btn-sky{background:var(--sky);color:#fff}
@@ -186,7 +198,8 @@ select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 1
       <div class="kv"><span>つぎの せいちょうまで</span><strong id="nextLabel">あと 100 EXP</strong></div>
       <div style="height:8px"></div>
       <div class="progress"><div id="expBar" style="width:0%"></div></div>
-      <p class="small">もんだいに こたえると コイン、ごはんを あげると EXP（けいけんち）が たまるよ。EXP 100で「こども」、300で「おとな」に なるよ。</p>
+      <div class="lv-dots" id="lvDots" aria-label="レベル"></div>
+      <p class="small">もんだいに こたえると コイン、ごはんを あげると EXP（けいけんち）が たまるよ。EXPが たまると レベルアップ！ レベルは 10まで あって、上がるたびに 体が 大きくなり、色や もよう、かざりが どんどん 変わるよ。ショップでは おしゃれアイテムも 買えて、着せ替えが できるよ。</p>
       <button class="btn btn-primary btn-block" onclick="showScreen('quiz')">もんだいに ちょうせんする →</button>
     </div>
     <div class="card">
@@ -198,7 +211,7 @@ select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 1
     </div>
     <div class="card">
       <h3>きょうの すすめ方</h3>
-      <p>1. 好きな カテゴリを えらんで 5もん 解く<br>2. コインが たまったら ショップで ごはんを 買う<br>3. あいぼうに あげて 育てよう</p>
+      <p>1. 好きな カテゴリを えらんで 5もん 解く<br>2. コインが たまったら ショップで ごはんや おしゃれアイテムを 買う<br>3. ごはんを あげて レベルアップ！ 着せ替えで おしゃれも 楽しもう</p>
       <p class="small">まちがえた もんだいは「まちがい ふくしゅう」に たまります。くりかえし 解くと 覚えやすいよ。</p>
     </div>
   </section>
@@ -255,7 +268,12 @@ select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 1
   <!-- Shop -->
   <section id="screen-shop" class="screen">
     <h1 style="font-size:24px">ショップ</h1>
-    <p class="small">コインで ごはんを 買って、あいぼうに あげよう。あげるたび EXPが たまるよ。</p>
+    <p class="small">コインで ごはんを 買って あいぼうに あげると EXPが たまるよ。おしゃれアイテムを 買うと、着せ替えが できるよ。</p>
+    <h2>🎀 おしゃれアイテム（着せ替え）</h2>
+    <p class="small">買った アイテムは「つける」「はずす」が できるよ。いくつも 同時に つけられるよ。つけた姿は ホームや プロフィールに すぐ 反映されるよ。</p>
+    <div class="grid2" id="dressGrid"></div>
+    <div style="height:16px"></div>
+    <h2>🍽️ ごはん</h2>
     <div class="grid2" id="shopGrid"></div>
     <p class="small" id="shopMsg" style="font-weight:700"></p>
   </section>
@@ -368,9 +386,10 @@ var PARTNERS=[
  {id:'panda',emoji:'🐼',name:'たけパンダ パン',desc:'竹の葉ぼうしのおっとり屋'},
  {id:'dragon',emoji:'🐲',name:'ほしドラゴン リュア',desc:'星のしっぽを持つ小さな竜'}
 ];
-function partnerSVGBase(id,stage){
- var crown= stage==='adult'?'<path d="M68 30 L80 8 L100 22 L120 8 L132 30 L128 42 L72 42 Z" fill="#FFD93D" stroke="#D99A16" stroke-width="2.5" stroke-linejoin="round"/><circle cx="100" cy="28" r="4" fill="#FF6B9D"/>':'';
- var babyBow= stage==='baby'?'<circle cx="148" cy="46" r="7" fill="#FF8FB1"/><circle cx="162" cy="46" r="7" fill="#FF8FB1"/><circle cx="155" cy="46" r="4" fill="#FFD93D"/>':'';
+function partnerSVGBase(id,lv){
+ var form= lv>=8?'adult':(lv<=2?'baby':'child');
+ var crown= form==='adult'?'<path d="M68 30 L80 8 L100 22 L120 8 L132 30 L128 42 L72 42 Z" fill="#FFD93D" stroke="#D99A16" stroke-width="2.5" stroke-linejoin="round"/><circle cx="100" cy="28" r="4" fill="#FF6B9D"/>':'';
+ var babyBow= form==='baby'?'<circle cx="148" cy="46" r="7" fill="#FF8FB1"/><circle cx="162" cy="46" r="7" fill="#FF8FB1"/><circle cx="155" cy="46" r="4" fill="#FFD93D"/>':'';
  var spark='<g class="char-sparkle"><path d="M18 70 l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#FFD93D"/><path d="M172 84 l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#FFB3CD"/><circle cx="178" cy="38" r="4" fill="#7ED6C5"/></g>';
  var shadow='<ellipse cx="100" cy="178" rx="52" ry="9" fill="rgba(0,0,0,.12)"/>';
  var eyes='<ellipse cx="82" cy="94" rx="9" ry="12" fill="#20303A"/><ellipse cx="118" cy="94" rx="9" ry="12" fill="#20303A"/><circle cx="85" cy="89" r="3.5" fill="#fff"/><circle cx="121" cy="89" r="3.5" fill="#fff"/><circle cx="80" cy="99" r="1.6" fill="#fff" opacity=".8"/><circle cx="116" cy="99" r="1.6" fill="#fff" opacity=".8"/>';
@@ -387,8 +406,49 @@ function partnerSVGBase(id,stage){
 function santaHatSVG(){
  return '<g class="santa-hat"><path d="M64 44 C60 16 78 3 100 3 C120 3 133 13 138 26 C146 19 157 23 159 33 C161 43 152 49 144 45 L136 41 C112 35 84 36 64 44 Z" fill="#D7263D" stroke="#B01E30" stroke-width="2" stroke-linejoin="round"/><circle cx="156" cy="38" r="10" fill="#FFFFFF" stroke="#E3D9D9" stroke-width="1.5"/><rect x="54" y="38" width="94" height="18" rx="9" fill="#FFFFFF" stroke="#E3D9D9" stroke-width="1.5"/></g>';
 }
-function partnerSVG(id,stage){
- return partnerSVGBase(id,stage).replace('</svg>', santaHatSVG()+'</svg>');
+// ===== レベルごとの進化レイヤー（体の後ろ） =====
+function backExtras(lv){
+ var c=LEVEL_COLORS[lv-1]||'#FFD93D'; var s='';
+ if(lv>=2) s+='<circle cx="100" cy="104" r="79" fill="'+c+'" opacity="0.16"/>';
+ if(lv>=5) s+='<circle cx="100" cy="104" r="87" fill="none" stroke="'+c+'" stroke-width="3" stroke-dasharray="10 8" opacity="0.55"/>';
+ if(lv>=6) s+='<path d="M42 98 Q4 82 10 46 Q38 50 52 78 Z" fill="#FFFFFF" stroke="#C9DCE6" stroke-width="2.5" stroke-linejoin="round"/><path d="M158 98 Q196 82 190 46 Q162 50 148 78 Z" fill="#FFFFFF" stroke="#C9DCE6" stroke-width="2.5" stroke-linejoin="round"/>';
+ if(lv>=9) s+='<circle cx="100" cy="104" r="93" fill="none" stroke="#FF6B9D" stroke-width="3.5" opacity="0.45"/>';
+ return s;
+}
+// ===== レベルごとの進化レイヤー（体の前） =====
+function frontExtras(lv){
+ var s='';
+ if(lv>=3) s+='<path d="M161 62 l2.6 6.2 6.7.8-5 4.5 1.4 6.6-5.7-3.2-5.7 3.2 1.4-6.6-5-4.5 6.7-.8z" fill="#FFD93D" stroke="#E9A426" stroke-width="1.5" stroke-linejoin="round"/>';
+ if(lv>=4) s+='<circle cx="100" cy="174" r="9" fill="#FFD93D" stroke="#D99A16" stroke-width="2.2"/><path d="M100 168.5 l1.7 3.4 3.8.5-2.7 2.7.6 3.8-3.4-1.8-3.4 1.8.6-3.8-2.7-2.7 3.8-.5z" fill="#FFF3B0"/>';
+ if(lv>=7) s+='<g class="char-sparkle"><path d="M30 150 l2.5 6.5 6.5 2.5-6.5 2.5-2.5 6.5-2.5-6.5-6.5-2.5 6.5-2.5z" fill="#2AA9E0"/><path d="M170 150 l2.5 6.5 6.5 2.5-6.5 2.5-2.5 6.5-2.5-6.5-6.5-2.5 6.5-2.5z" fill="#FF6B9D"/></g>';
+ return s;
+}
+// ===== 着せ替えアイテムの描画（体の後ろ） =====
+function itemSVGBack(id){
+ if(id==='cape') return '<path d="M60 82 Q28 148 42 188 L86 178 Q100 184 114 178 L158 188 Q172 148 140 82 Q100 100 60 82 Z" fill="#E63950"/><path d="M60 82 Q40 140 48 180 L86 178 Q100 184 114 178 L152 180 Q160 140 140 82 Q100 100 60 82 Z" fill="#C22A40" opacity="0.55"/>';
+ if(id==='aura') return '<circle cx="100" cy="104" r="95" fill="none" stroke="#FF6B9D" stroke-width="5" opacity="0.75"/><circle cx="100" cy="104" r="88" fill="none" stroke="#FF9F2E" stroke-width="5" opacity="0.75"/><circle cx="100" cy="104" r="81" fill="none" stroke="#3EC6B8" stroke-width="5" opacity="0.75"/>';
+ return '';
+}
+// ===== 着せ替えアイテムの描画（体の前・サンタ帽より上） =====
+function itemSVGFront(id){
+ if(id==='hearts') return '<g fill="#FF5C8A"><path d="M0 3 C-1 -1 -6 -4 -9 -1 C-12 2 -10 7 0 13 C10 7 12 2 9 -1 C6 -4 1 -1 0 3 Z" transform="translate(58,102)"/><path d="M0 3 C-1 -1 -6 -4 -9 -1 C-12 2 -10 7 0 13 C10 7 12 2 9 -1 C6 -4 1 -1 0 3 Z" transform="translate(142,102)"/></g>';
+ if(id==='ribbon') return '<g transform="translate(35,34)"><ellipse cx="-11" cy="0" rx="12" ry="7" fill="#FF6B9D" stroke="#E04E82" stroke-width="2" transform="rotate(-24)"/><ellipse cx="11" cy="0" rx="12" ry="7" fill="#FF6B9D" stroke="#E04E82" stroke-width="2" transform="rotate(24)"/><circle cx="0" cy="0" r="5.5" fill="#FF8FB1" stroke="#E04E82" stroke-width="2"/></g>';
+ if(id==='pendant') return '<path d="M82 136 Q100 150 118 136" fill="none" stroke="#D99A16" stroke-width="2.5"/><path d="M100 148 l3.1 6.3 7 1-5.1 4.9 1.2 6.9-6.2-3.3-6.2 3.3 1.2-6.9-5.1-4.9 7-1z" fill="#FFD93D" stroke="#E9A426" stroke-width="1.8" stroke-linejoin="round"/>';
+ if(id==='glasses') return '<g><path d="M60 90 L42 82 M140 90 L158 82" stroke="#20303A" stroke-width="4.5" stroke-linecap="round"/><rect x="58" y="80" width="36" height="26" rx="10" fill="#20303A"/><rect x="106" y="80" width="36" height="26" rx="10" fill="#20303A"/><path d="M94 88 Q100 82 106 88" stroke="#20303A" stroke-width="4.5" fill="none"/><rect x="64" y="84" width="13" height="6" rx="3" fill="#FFFFFF" opacity="0.35"/><rect x="112" y="84" width="13" height="6" rx="3" fill="#FFFFFF" opacity="0.35"/></g>';
+ if(id==='scarf') return '<g><path d="M55 124 Q100 139 145 124 L145 133 Q100 148 55 133 Z" fill="#FF6B4A"/><path d="M55 133 Q100 148 145 133 L145 142 Q100 157 55 142 Z" fill="#FFD93D"/><path d="M55 142 Q100 157 145 142 L145 151 Q100 166 55 151 Z" fill="#3EC6B8"/><rect x="122" y="146" width="15" height="28" rx="6" fill="#FF6B4A"/><path d="M122 158 H137 M122 166 H137" stroke="#FFD93D" stroke-width="3"/></g>';
+ if(id==='crown') return '<g><path d="M69 27 L79 3 L100 17 L121 3 L131 27 L127 36 L73 36 Z" fill="#FFD93D" stroke="#D99A16" stroke-width="2.5" stroke-linejoin="round"/><circle cx="100" cy="23" r="4.2" fill="#FF6B9D"/><circle cx="81" cy="25" r="3" fill="#2AA9E0"/><circle cx="119" cy="25" r="3" fill="#3EC6B8"/></g>';
+ return '';
+}
+function partnerSVG(id,lv,equipped){
+ lv=lv||1; equipped=equipped||[];
+ var base=partnerSVGBase(id,lv);
+ if(lv===8||lv===9){ base=base.split('fill="#FFD93D" stroke="#D99A16"').join('fill="#E8EEF4" stroke="#9FB4C4"'); }
+ var back=backExtras(lv);
+ equipped.forEach(function(it){ back+=itemSVGBack(it); });
+ var front=frontExtras(lv);
+ equipped.forEach(function(it){ front+=itemSVGFront(it); });
+ var oi=base.indexOf('>')+1;
+ return base.slice(0,oi)+back+base.slice(oi,base.length-6)+santaHatSVG()+front+'</svg>';
 }
 var FOODS=[
  {emoji:'🍌',name:'バナナ',price:10,exp:10},{emoji:'🍎',name:'りんご',price:10,exp:10},
@@ -396,6 +456,16 @@ var FOODS=[
  {emoji:'🍪',name:'クッキー',price:15,exp:15},{emoji:'🍰',name:'ケーキ',price:30,exp:35},
  {emoji:'🦃',name:'クリスマスターキー',price:50,exp:60},{emoji:'🍭',name:'キャンディケーン',price:15,exp:15},
  {emoji:'🧦',name:'くつしたクッキー',price:25,exp:25}
+];
+var ITEMS=[
+ {id:'hearts',emoji:'💗',name:'ハートほっぺシール',price:20,desc:'ほっぺに ハートが つくよ'},
+ {id:'ribbon',emoji:'🎀',name:'おおきなリボン',price:30,desc:'あたまに 大きな リボン'},
+ {id:'pendant',emoji:'⭐',name:'ほしのペンダント',price:40,desc:'むねで ほしが 光るよ'},
+ {id:'glasses',emoji:'🕶️',name:'クールサングラス',price:60,desc:'かっこよく きまる！'},
+ {id:'scarf',emoji:'🧣',name:'にじいろマフラー',price:80,desc:'あったか にじ色マフラー'},
+ {id:'cape',emoji:'🦸',name:'ヒーローマント',price:120,desc:'せなかに 赤い マント'},
+ {id:'crown',emoji:'👑',name:'きらきらクラウン',price:160,desc:'宝石つきの クラウン'},
+ {id:'aura',emoji:'🌈',name:'にじのオーラ',price:220,desc:'にじの わっかが できるよ'}
 ];
 var CATS=[
  {id:'tango',label:'たんご',icon:'🔤',desc:'英単語の 意味を あてよう'},
@@ -606,7 +676,7 @@ function currentQ(){return Q_BY_GRADE[state&&state.grade?state.grade:'g5']||Q;}
 function currentGrade(){return gradeObj(state&&state.grade?state.grade:'g5');}
 
 var state=null;
-function defaultState(){return{partner:null,name:'',grade:'g5',coins:0,exp:0,total:0,correct:0,byCat:{},mistakes:[],history:[]};}
+function defaultState(){return{partner:null,name:'',grade:'g5',coins:0,exp:0,total:0,correct:0,byCat:{},mistakes:[],history:[],owned:[],equipped:[]};}
 state=defaultState();
 // プロフィール（セーブデータ）：state は「いま選んでいるプロフィール」への参照として使う
 var MAX_PROFILES=4;
@@ -615,8 +685,15 @@ var activeProfile=0;
 var selectedPartner=null;
 var selectedGrade='g5';
 
-function stageOf(s){ if(s.exp>=300) return{key:'adult',label:'おとな',next:null}; if(s.exp>=100) return{key:'child',label:'こども',next:300-s.exp}; return{key:'baby',label:'あかちゃん',next:100-s.exp}; }
-function stage(){ return stageOf(state); }
+// ===== レベル制（Lv.1〜10）：EXPがたまるごとに姿が変わる =====
+var LEVEL_XP=[0,30,70,120,180,250,330,420,520,650];
+var LEVEL_TITLES=['あかちゃん','よちよち','わんぱく','おてつだい','たんけんか','ものしり','ゆうかん','スター','マスター','レジェンド'];
+var LEVEL_COLORS=['#FFB3CD','#FF8FB1','#3EC6B8','#57C96B','#FF9F2E','#FF6B9D','#9B7EDE','#2AA9E0','#FF6B4A','#E9A426'];
+var LEVEL_MSGS=['いっしょに えいごを がんばろう！','すこし 大きくなったよ！ 後ろに まるい わっかも 出てきたね。','わんぱくに 育ってきたね。星の ピンが ついたよ！','おてつだい上手に なったね。金メダルが 光ってる！','たんけんか らしく なってきた！ 点々の わっかが 出たよ。','ものしりさん！ 白い つばさが はえてきたよ。','ゆうかんな 姿！ キラキラが ふえたね。','スターみたいに かがやいてる！ 銀色の かざりも すてき。','マスターの オーラが すごい！ ピンクの わっかも 出たよ。','レジェンド 誕生！ 金色に かがやく 最高の 姿だよ！'];
+function levelOf(s){ var lv=1; for(var i=0;i<LEVEL_XP.length;i++){ if((s.exp||0)>=LEVEL_XP[i]) lv=i+1; } return Math.min(10,lv); }
+function levelInfo(s){ var lv=levelOf(s); var cur=LEVEL_XP[lv-1]; var next=lv<10?LEVEL_XP[lv]:null; return {lv:lv,title:LEVEL_TITLES[lv-1],color:LEVEL_COLORS[lv-1],cur:cur,next:next,remain:next===null?null:next-(s.exp||0),pct:next===null?100:Math.max(0,Math.min(100,Math.round(((s.exp||0)-cur)/(next-cur)*100)))}; }
+function levelLabel(s){ var li=levelInfo(s); return 'Lv.'+li.lv+' '+li.title; }
+function levelFilter(lv){ var f={1:'saturate(.78) brightness(1.05)',2:'saturate(.88)',3:'saturate(1)',4:'saturate(1.08)',5:'saturate(1.12) hue-rotate(-8deg)',6:'saturate(1.18) hue-rotate(10deg)',7:'saturate(1.22) hue-rotate(-16deg)',8:'saturate(1.28) hue-rotate(18deg)',9:'saturate(1.34) hue-rotate(-24deg)',10:'saturate(1.42) drop-shadow(0 0 9px rgba(255,190,40,.8))'}; return f[lv]||''; }
 function partnerObj(){ return PARTNERS.find(function(p){return p.id===state.partner;})||PARTNERS[0]; }
 
 function renderGradeGrids(){
@@ -652,7 +729,7 @@ function renderPartners(){
  var g=document.getElementById('partnerGrid'); g.innerHTML='';
  PARTNERS.forEach(function(p){
    var b=document.createElement('button'); b.className='partner-btn'+(selectedPartner===p.id?' selected':'');
-   b.innerHTML='<div class="char-art">'+partnerSVG(p.id,'child')+'</div><strong style="display:block;text-align:center">'+p.name+'</strong><span class="small" style="display:block;text-align:center">'+p.desc+'</span>';
+   b.innerHTML='<div class="char-art">'+partnerSVG(p.id,3)+'</div><strong style="display:block;text-align:center">'+p.name+'</strong><span class="small" style="display:block;text-align:center">'+p.desc+'</span>';
    b.onclick=function(){selectedPartner=p.id;renderPartners();};
    g.appendChild(b);
  });
@@ -694,7 +771,7 @@ function enterApp(){
 function renderAll(){
  document.getElementById('coinLabel').textContent=state.coins;
  document.getElementById('expLabel').textContent=state.exp;
- var st=stage(); document.getElementById('stageLabel').textContent=st.label;
+ var li=levelInfo(state); document.getElementById('stageLabel').textContent='Lv.'+li.lv+' '+li.title;
  var gr=currentGrade();
  var gl=document.getElementById('gradeLabel'); if(gl){gl.textContent=gr.label; gl.style.borderColor=gr.color;}
  var pl=document.getElementById('playerLabel'); if(pl) pl.textContent='👤 '+(state.name||'-')+' のプロフィール';
@@ -703,13 +780,15 @@ function renderAll(){
  var cg=document.getElementById('currentGradeLabel'); if(cg) cg.textContent=gr.label+'（'+gr.level+'）';
  var gs=document.getElementById('gradeSelect'); if(gs) gs.value=state.grade||'g5';
  var po=partnerObj();
- var heroArt=document.getElementById('heroArt'); if(heroArt) heroArt.innerHTML=partnerSVG(po.id,st.key);
- document.getElementById('heroName').textContent=state.name+'（'+po.name+'） ・ '+st.label;
- var hero=document.getElementById('partnerHero'); hero.className='partner-hero '+st.key;
- document.getElementById('nextLabel').textContent= st.next===null?'さいだいまで 育ったよ！':'あと '+st.next+' EXP';
- var pct= st.key==='baby'? state.exp : st.key==='child'? ((state.exp-100)/200*100) : 100;
- document.getElementById('expBar').style.width=Math.min(100,Math.max(0,pct))+'%';
- document.getElementById('heroMsg').textContent= st.key==='adult'?'立派に 育ったね！これからも 一緒に 英語を 楽しもう。': st.key==='child'?'だいぶ 大きくなったね。あと少しで おとなだよ。':'いっしょに えいごを がんばろう！';
+ var heroArt=document.getElementById('heroArt');
+ if(heroArt){ heroArt.innerHTML=partnerSVG(po.id,li.lv,state.equipped); var sz=118+li.lv*9; heroArt.style.width=sz+'px'; heroArt.style.height=sz+'px'; heroArt.style.filter=levelFilter(li.lv); }
+ document.getElementById('heroName').innerHTML=esc(state.name)+'（'+esc(po.name)+'）<br><span class="lv-badge" style="background:'+li.color+'">Lv.'+li.lv+' '+li.title+'</span>';
+ var hero=document.getElementById('partnerHero'); hero.className='partner-hero';
+ document.getElementById('nextLabel').textContent= li.next===null?'Lv.10 レジェンド！ さいこうレベルだよ':'あと '+li.remain+' EXP で Lv.'+(li.lv+1)+'「'+LEVEL_TITLES[li.lv]+'」';
+ document.getElementById('expBar').style.width=li.pct+'%';
+ var dots=document.getElementById('lvDots');
+ if(dots){ dots.innerHTML=''; for(var di=1;di<=10;di++){ var d=document.createElement('span'); d.className='lv-dot'+(di<=li.lv?' done':'')+(di===li.lv?' now':''); if(di<=li.lv) d.style.background=LEVEL_COLORS[di-1]; d.textContent=di; d.title='Lv.'+di+' '+LEVEL_TITLES[di-1]; dots.appendChild(d); } }
+ document.getElementById('heroMsg').textContent= LEVEL_MSGS[li.lv-1];
  document.getElementById('mistakeCount').textContent=state.mistakes.length;
  renderStats(); renderShop(); renderProfileLists();
 }
@@ -759,11 +838,11 @@ function fillProfileList(elId,mode){
  if(!profiles.length){ box.innerHTML='<p class="small">まだ プロフィールが ありません。</p>'; return; }
  profiles.forEach(function(p,i){
    var po=PARTNERS.find(function(x){return x.id===p.partner;})||PARTNERS[0];
-   var st=stageOf(p);
+   var st=levelInfo(p);
    var item=document.createElement('div'); item.className='profile-item'+((mode!=='setup'&&i===activeProfile)?' active':'');
-   var art=document.createElement('div'); art.className='char-art'; art.innerHTML=partnerSVG(po.id,st.key);
+   var art=document.createElement('div'); art.className='char-art'; art.innerHTML=partnerSVG(po.id,st.lv,p.equipped);
    var meta=document.createElement('div'); meta.className='profile-meta';
-   meta.innerHTML='<strong>'+esc(p.name)+'</strong> <span class="small">（'+esc(po.name)+'）</span><br><span class="small">'+esc(gradeObj(p.grade||'g5').label)+' ・ '+st.label+'<br>🪙 '+p.coins+' コイン ・ ⭐ '+p.exp+' EXP</span>';
+   meta.innerHTML='<strong>'+esc(p.name)+'</strong> <span class="small">（'+esc(po.name)+'）</span><br><span class="small">'+esc(gradeObj(p.grade||'g5').label)+' ・ Lv.'+st.lv+' '+st.title+'<br>🪙 '+p.coins+' コイン ・ ⭐ '+p.exp+' EXP</span>';
    var act=document.createElement('div'); act.className='profile-actions';
    if(mode!=='setup'&&i===activeProfile){
      var tag=document.createElement('span'); tag.className='tag'; tag.textContent='いま あそび中'; act.appendChild(tag);
@@ -907,17 +986,57 @@ function renderShop(){
    b.onclick=function(){buyFood(f);};
    g.appendChild(b);
  });
+ renderDress();
+}
+function renderDress(){
+ var g=document.getElementById('dressGrid'); if(!g) return; g.innerHTML='';
+ ITEMS.forEach(function(it){
+   var owned=state.owned.indexOf(it.id)>=0;
+   var on=state.equipped.indexOf(it.id)>=0;
+   var card=document.createElement('div'); card.className='dress-item'+(on?' equipped':'');
+   var html='<span class="big">'+it.emoji+'</span><strong>'+it.name+'</strong><br><span class="small">'+it.desc+'</span><br>';
+   if(on) html+='<span class="tag" style="background:var(--coral);color:#fff">つけているよ</span>';
+   else if(owned) html+='<span class="small" style="font-weight:800;color:var(--green)">もっているよ</span>';
+   else html+='<span class="small">'+it.price+'コイン</span>';
+   card.innerHTML=html;
+   var b=document.createElement('button'); b.type='button';
+   if(!owned){ b.className='btn btn-primary'; b.textContent='🪙 '+it.price+'コインで 買う'; b.onclick=(function(x){return function(){buyItem(x);};})(it); }
+   else if(on){ b.className='btn btn-coral'; b.textContent='はずす'; b.onclick=(function(x){return function(){toggleItem(x);};})(it); }
+   else{ b.className='btn btn-sky'; b.textContent='つける'; b.onclick=(function(x){return function(){toggleItem(x);};})(it); }
+   card.appendChild(b);
+   g.appendChild(card);
+ });
+}
+function buyItem(it){
+ var msg=document.getElementById('shopMsg');
+ if(state.owned.indexOf(it.id)>=0) return;
+ if(state.coins<it.price){ msg.textContent='コインが たりないよ。もんだいを 解いて あつめよう！'; msg.style.color='var(--coral)'; return; }
+ state.coins-=it.price; state.owned.push(it.id); state.equipped.push(it.id); saveProgress(); renderAll();
+ msg.textContent=it.name+' を 買ったよ！ '+state.name+' に つけてあげたよ。ホームで 見てみてね。'; msg.style.color='var(--green)';
+}
+function toggleItem(it){
+ var i=state.equipped.indexOf(it.id);
+ if(i>=0) state.equipped.splice(i,1); else state.equipped.push(it.id);
+ saveProgress(); renderAll();
+ var msg=document.getElementById('shopMsg');
+ msg.textContent= i>=0? it.name+' を はずしたよ。': it.name+' を つけたよ！ ホームで 見てみてね。';
+ msg.style.color='var(--green)';
 }
 function buyFood(f){
  var msg=document.getElementById('shopMsg');
  if(state.coins<f.price){msg.textContent='コインが たりないよ。もんだいを 解いて あつめよう！';msg.style.color='var(--coral)';return;}
+ var beforeLv=levelOf(state);
  state.coins-=f.price; state.exp+=f.exp; saveProgress();
- msg.textContent=state.name+' は '+f.name+' を たべたよ！ EXP +'+f.exp; msg.style.color='var(--green)';
+ var afterLv=levelOf(state);
  renderAll(); showScreen('home');
  var h=document.getElementById('partnerHero'); h.classList.remove('eating'); void h.offsetWidth; h.classList.add('eating');
  document.getElementById('shopMsg').textContent='';
- // show message on home via hero msg temporarily
- document.getElementById('heroMsg').textContent='😋 '+f.name+' おいしい！ EXP +'+f.exp+' たまったよ。';
+ if(afterLv>beforeLv){
+   h.classList.remove('levelup'); void h.offsetWidth; h.classList.add('levelup');
+   document.getElementById('heroMsg').textContent='🎉 レベルアップ！ Lv.'+afterLv+'「'+LEVEL_TITLES[afterLv-1]+'」に なったよ！ 見た目も 変わったよ！';
+ }else{
+   document.getElementById('heroMsg').textContent='😋 '+f.name+' おいしい！ EXP +'+f.exp+' たまったよ。';
+ }
 }
 
 // Stats
@@ -933,6 +1052,8 @@ function sanitizeState(ns){
  clean.correct= Number.isFinite(+ns.correct)? Math.max(0,Math.floor(+ns.correct)):0;
  if(ns.byCat && typeof ns.byCat==='object'){ CATS.forEach(function(c){ var d=ns.byCat[c.id]; if(d) clean.byCat[c.id]={t:Math.max(0,Math.floor(+d.t)||0),c:Math.max(0,Math.floor(+d.c)||0)}; }); }
  if(Array.isArray(ns.mistakes)){ clean.mistakes=ns.mistakes.filter(function(m){ if(!m) return false; var gr=GRADES.some(function(g){return g.id===m.grade;})?m.grade:'g5'; var bank=Q_BY_GRADE[gr]; return bank&&bank[m.cat]&&Number.isInteger(m.idx)&&bank[m.cat][m.idx]; }).map(function(m){return{cat:m.cat,idx:m.idx,grade:GRADES.some(function(g){return g.id===m.grade;})?m.grade:'g5'};}).slice(0,200); }
+ if(Array.isArray(ns.owned)){ clean.owned=ns.owned.filter(function(x){return ITEMS.some(function(it){return it.id===x;});}); }
+ if(Array.isArray(ns.equipped)){ clean.equipped=ns.equipped.filter(function(x){return clean.owned.indexOf(x)>=0;}); }
  if(Array.isArray(ns.history)){ clean.history=ns.history.slice(0,100); }
  return clean;
 }
@@ -940,7 +1061,8 @@ function renderStats(){
  var box=document.getElementById('statsBox'); if(!box) return;
  var rate=state.total? Math.round(state.correct/state.total*100):0;
  box.innerHTML=
-  '<div class="kv"><span>あいぼう</span><strong>'+esc(state.name||'-')+'（'+esc(partnerObj().name)+'）／'+esc(stage().label)+'</strong></div>'+
+  '<div class="kv"><span>あいぼう</span><strong>'+esc(state.name||'-')+'（'+esc(partnerObj().name)+'）／'+esc(levelLabel(state))+'</strong></div>'+
+  '<div class="kv"><span>つけているアイテム</span><strong>'+(state.equipped.length? esc(state.equipped.map(function(id){var it=ITEMS.find(function(x){return x.id===id;}); return it?it.name:id;}).join('、')):'なし（ショップで買えるよ）')+'</strong></div>'+
   '<div class="kv"><span>いまの級</span><strong>'+esc(currentGrade().label)+'（'+esc(currentGrade().level)+'）</strong></div>'+
   '<div class="kv"><span>コイン / EXP</span><strong>'+state.coins+' / '+state.exp+'</strong></div>'+
   '<div class="kv"><span>解いた問題</span><strong>'+state.total+'もん</strong></div>'+
