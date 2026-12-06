@@ -529,7 +529,7 @@
         </div>
         <div class="card">
           <h3>英検の級について</h3>
-          <p style="font-weight:700;line-height:1.9;margin:0;">級はホーム画面の級タブからいつでも変更できます。あいぼう・コイン・XP・クリア記録はそのまま引き継がれ、変更はクラウドにも自動保存されます。<br>・5級：be動詞、一般動詞、代名詞、進行形、can、5W1H など<br>・4級：過去形、未来、比較、不定詞、動名詞、助動詞<br>・3級：受動態、現在完了、関係代名詞、分詞、間接疑問文<br>・準2級：現在完了進行形、仮定法、関係副詞、分詞構文、使役動詞</p>
+          <p style="font-weight:700;line-height:1.9;margin:0;">級はホーム画面の級タブからいつでも変更できます。あいぼう・コイン・XP・クリア記録はそのまま引き継がれ、変更はクラウドにも自動保存されます。<br>・5級：be動詞、一般動詞、代名詞、進行形、can、5W1H、名詞の複数形、前置詞、副詞、this・that など<br>・4級：過去形、未来、比較、不定詞、動名詞、助動詞<br>・3級：受動態、現在完了、関係代名詞、分詞、間接疑問文<br>・準2級：現在完了進行形、仮定法、関係副詞、分詞構文、使役動詞</p>
         </div>
       </section>
     </div>
@@ -649,6 +649,58 @@
           { q:"___ do you live?", jp:"あなたは どこに 住んでいますか？", c:["When","Where","Who","Why"], a:1, w:"場所を 聞くときは Where です。" },
           { q:"___ is your birthday? — It's in May.", jp:"あなたの 誕生日は いつですか？ — 5月です。", c:["Where","Who","When","Why"], a:2, w:"とき（いつ）を 聞くときは When です。" },
           { q:"___ are you happy? — Because I got a present.", jp:"なぜ うれしいの？ — プレゼントを もらったからだよ。", c:["Why","What","Where","How"], a:0, w:"理由を 聞くときは Why。答えは Because … で 言います。" }
+        ]},
+      { id:"g5-plural", t:"名詞の複数形（〜s・〜es）",
+        slides:[
+          { h:"2つ以上に なると 名詞の 形が かわる", b:["1つのときと、2つ以上のときで、名詞の 形が かわります。2つ以上の 形を <b>複数形</b> と 言います。","ふつうは 名詞の おわりに <b>s</b> を つけます：dog → dog<b>s</b>、book → book<b>s</b>、apple → apple<b>s</b>。","「いくつ あるか」を 言うときは two dogs、three books のように 数 ＋ 複数形 です。"], ex:["I have two dogs.","わたしは 犬を 2匹 飼っています。"] },
+          { h:"es が つくときと、ies に なるとき", b:["s・x・ch・sh で 終わる語は <b>es</b>：bus → bus<b>es</b>、box → box<b>es</b>、watch → watch<b>es</b>、dish → dish<b>es</b>。","「子音字＋y」で 終わる語は、y を i に かえて <b>es</b>：baby → bab<b>ies</b>、city → cit<b>ies</b>。","でも boy → boys、day → days のように「母音＋y」のときは、そのまま s です。"], ex:["There are three boxes on the table.","テーブルの上に 箱が 3つ あります。"] },
+          { h:"形が 大きく かわる 複数形", b:["ルール通りに ならない 特別な 複数形が あります。覚えてしまおう。","child → <b>children</b>（子どもたち）、man → <b>men</b>（男の人たち）、woman → <b>women</b>（女の人たち）、foot → <b>feet</b>（足）、tooth → <b>teeth</b>（歯）、mouse → <b>mice</b>（ねずみ）。"], ex:["Many children are in the park.","公園に たくさんの 子どもたちが います。"] }
+        ],
+        quiz:[
+          { q:"I have two ___.", jp:"わたしは 犬を 2匹 飼っています。", c:["dog","dogs","doges","doggies"], a:1, w:"2匹なので複数形 dogs です。" },
+          { q:"There are three ___ on the table.", jp:"テーブルの上に 箱が 3つ あります。", c:["box","boxs","boxes","boxies"], a:2, w:"x で終わる語は es がついて boxes です。" },
+          { q:"Many ___ are playing in the park.", jp:"たくさんの 子どもたちが 公園で 遊んでいます。", c:["child","childs","childes","children"], a:3, w:"child の複数形は特別な形 children です。" },
+          { q:"Two ___ are looking at the picture.", jp:"2人の 男の人が その絵を 見ています。", c:["men","mans","man","mens"], a:0, w:"man の複数形は men です。" },
+          { q:"She has two cute ___.", jp:"彼女には かわいい 赤ちゃんが 2人 います（双子です）。", c:["babys","babies","babyes","baby"], a:1, w:"「子音＋y」で終わる語は y を i にかえて es。babies です。" }
+        ]},
+      { id:"g5-prep", t:"前置詞（in・on・at など）",
+        slides:[
+          { h:"前置詞は「場所・とき」を くわしくする ことば", b:["名詞の 前に 置いて、「どこに」「いつ」を くわしく 説明します。","<b>in</b>（〜の中に）、<b>on</b>（〜の上に）、<b>at</b>（〜に・〜で：場所の ポイント）、<b>under</b>（〜の下に）が 基本です。"], ex:["The cat is in the box.","猫は 箱の中に います。"] },
+          { h:"場所の 前置詞を 使い分けよう", b:["in：中 → in the room（部屋の中）、in the park（公園で）","on：上に くっついて → on the desk（机の上に）、on the wall（壁に）","at：場所の 点 → at school（学校で）、at the station（駅で）","under（下に）・behind（後ろに）・next to（となりに）・in front of（前に）も よく出ます。"], ex:["The book is on the desk.","その本は 机の上に あります。"] },
+          { h:"ときの 前置詞は in・on・at", b:["<b>at</b> ＋ 時刻：at seven（7時に）、at noon（正午に）","<b>on</b> ＋ 日・曜日：on Sunday（日曜日に）、on May 5（5月5日に）","<b>in</b> ＋ 月・季節・年：in April（4月に）、in summer（夏に）、in 2026（2026年に）"], ex:["I get up at six every day.","わたしは 毎日 6時に 起きます。"] }
+        ],
+        quiz:[
+          { q:"The book is ___ the desk.", jp:"その本は 机の上に あります。", c:["in","on","at","under"], a:1, w:"机の「上に」は on です。" },
+          { q:"The cat is sleeping ___ the table.", jp:"猫は テーブルの下で 寝ています。", c:["on","in","under","at"], a:2, w:"「〜の下に」は under です。" },
+          { q:"I get up ___ seven every morning.", jp:"わたしは 毎朝 7時に 起きます。", c:["in","on","at","by"], a:2, w:"時刻の前には at を使います。" },
+          { q:"We don't have school ___ Sunday.", jp:"日曜日は 学校が ありません。", c:["at","in","on","under"], a:2, w:"曜日の前には on を使います。" },
+          { q:"She is ___ school now.", jp:"彼女は いま 学校に います（学校です）。", c:["at","under","behind","on"], a:0, w:"場所のポイントには at。at school です。" }
+        ]},
+      { id:"g5-adv", t:"副詞（頻度・時を表すことば）",
+        slides:[
+          { h:"副詞は 動きを くわしくする ことば", b:["「どのくらい よくするか（頻度）」「いつか（時）」などを くわしくします。","頻度の 副詞：<b>always</b>（いつも）・<b>usually</b>（ふつう・たいてい）・<b>often</b>（よく）・<b>sometimes</b>（ときどき）・<b>never</b>（決して〜ない）。","多い順に always ＞ usually ＞ often ＞ sometimes ＞ never と 覚えよう。"], ex:["I always get up at six.","わたしは いつも 6時に 起きます。"] },
+          { h:"置く 場所は be動詞のあと、一般動詞の前", b:["be動詞の 文では <b>be動詞の あと</b>：She is <b>always</b> kind.（彼女は いつも 親切です）","一般動詞の 文では <b>動詞の 前</b>：I <b>usually</b> walk to school.（わたしは ふつう 歩いて 学校へ 行きます）","この 置き場所が 一番の ポイントです。"], ex:["He often plays soccer after school.","彼は 放課後 よく サッカーを します。"] },
+          { h:"時を 表す ことばも 副詞の なかま", b:["<b>today</b>（今日）・<b>tomorrow</b>（明日）・<b>yesterday</b>（昨日）・<b>now</b>（いま）・<b>every day</b>（毎日）などは、文の おわり（ときには はじめ）に 置きます。","I study English <b>every day</b>. のように 使います。"], ex:["Let's play tomorrow.","明日 遊ぼう。"] }
+        ],
+        quiz:[
+          { q:"I ___ get up at six.", jp:"わたしは いつも 6時に 起きます。", c:["always","never","yesterday","very"], a:0, w:"「いつも」は always。一般動詞の前に置きます。" },
+          { q:"She is ___ kind to everyone.", jp:"彼女は いつも みんなに 親切です。", c:["usually","always","sometimes","often"], a:1, w:"be動詞 is のあとに always が入ります。" },
+          { q:"He ___ watches TV. He studies every day.", jp:"彼は 決して テレビを 見ません。毎日 勉強します。", c:["always","usually","never","often"], a:2, w:"「決して〜ない」は never です。" },
+          { q:"We ___ go to the park on Sundays.", jp:"わたしたちは 日曜日に ときどき 公園へ 行きます。", c:["never","always","every","sometimes"], a:3, w:"「ときどき」は sometimes です。" },
+          { q:"I study English ___.", jp:"わたしは 毎日 英語を 勉強します。", c:["every day","always day","usual day","often day"], a:0, w:"「毎日」は every day。文のおわりに置きます。" }
+        ]},
+      { id:"g5-this", t:"this・that・these・those",
+        slides:[
+          { h:"近いものは this、遠いものは that", b:["話している人の <b>近く</b> にある 1つのものは <b>this</b>（これ）。","<b>遠く</b> にある 1つのものは <b>that</b>（あれ・それ）。","This is my pen.（これは わたしの ペンです）／ That is a bird.（あれは 鳥です）のように 使います。"], ex:["This is my book.","これは わたしの 本です。"] },
+          { h:"2つ以上は these・those", b:["近くの 2つ以上のものは <b>these</b>（これら）。","遠くの 2つ以上のものは <b>those</b>（あれら）。","複数なので、あとの be動詞は <b>are</b> に なります：These <b>are</b> my shoes.／ Those <b>are</b> stars."], ex:["These are my pencils.","これらは わたしの 鉛筆です。"] },
+          { h:"聞くときは What is this / that?", b:["「これは 何ですか？」は <b>What is this?</b>、答えは It's a 〜.（それは 〜です）です。","遠くのものを 聞くときは <b>What is that?</b> と 言います。","Is this your pen?（これは あなたの ペンですか？）のように 疑問文にも 使えます。"], ex:["What is that? — It's a plane.","あれは 何ですか？ — 飛行機です。"] }
+        ],
+        quiz:[
+          { q:"___ is my book. Here you are.", jp:"これは わたしの 本です。はい、どうぞ。", c:["That","This","Those","These"], a:1, w:"近くの1つのものは This です。" },
+          { q:"___ is a bird over there.", jp:"あれは 向こうにいる 鳥です。", c:["This","These","That","Those"], a:2, w:"遠くの1つのものは That です。" },
+          { q:"___ are my new shoes.", jp:"これらは わたしの 新しい 靴です。", c:["This","That","These","It"], a:2, w:"近くの2つ以上のものは These。be動詞は are です。" },
+          { q:"___ are stars in the sky.", jp:"あれらは 空にある 星です。", c:["Those","This","That","It"], a:0, w:"遠くの2つ以上のものは Those です。" },
+          { q:"What is ___? — It's my new pen.", jp:"（手に 持って）これは 何ですか？ — わたしの 新しい ペンです。", c:["that","those","this","these"], a:2, w:"自分の近くの1つのものは this で聞きます。" }
         ]}
     ],
     g4: [
