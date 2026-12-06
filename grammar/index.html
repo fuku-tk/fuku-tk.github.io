@@ -1,0 +1,1925 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>English Island 文法版</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      * { box-sizing: border-box; }
+      :root{
+        --bg:#e8f6fd; --bg2:#fdf6e3; --card:#ffffff; --card2:#f2fbff;
+        --ink:#26414f; --ink-soft:#5b7a89; --line:#cfe6ef;
+        --accent:#ff7a59; --accent-dark:#e85d3d; --teal:#00a896; --teal-dark:#00796b;
+        --gold:#ffb703; --gold-soft:#fff3cf; --pink:#ff8fab; --good:#2fbf71; --bad:#ef476f;
+        --sky:#bfeaff; --sky2:#e6f7ff; --sand:#ffe9bd; --stage-ink:#26414f;
+        --shadow:0 4px 14px rgba(38,65,79,.12);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#10222d; --bg2:#16282f; --card:#1c3542; --card2:#23424f;
+          --ink:#eaf6fb; --ink-soft:#a9c6d2; --line:#33586a;
+          --accent:#ff8a6b; --accent-dark:#ff7a59; --teal:#2fd4bd; --teal-dark:#4fe3cd;
+          --gold:#ffc93f; --gold-soft:#4a3a10; --pink:#ffa4bd; --good:#4ade80; --bad:#fb7185;
+          --sky:#17384a; --sky2:#1d4359; --sand:#5c4a26; --stage-ink:#eaf6fb;
+          --shadow:0 4px 14px rgba(0,0,0,.35);
+        }
+      }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0; color:var(--ink);
+        font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;
+        background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+        min-height:100vh;
+      }
+      .en{ font-family:"Baloo 2","M PLUS Rounded 1c",sans-serif; letter-spacing:.01em; }
+      .wrap{ max-width:780px; margin:0 auto; padding:14px 14px 48px; }
+      h1,h2,h3{ margin:0; }
+      button{ font-family:inherit; cursor:pointer; }
+
+      /* ---------- status bar ---------- */
+      .statusbar{
+        display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+        background:var(--card); border:2px solid var(--line); border-radius:18px;
+        padding:8px 12px; box-shadow:var(--shadow);
+      }
+      .statusbar .mini{ width:52px; height:54px; flex:none; }
+      .statusbar .who{ min-width:0; }
+      .statusbar .who .nm{ font-weight:800; font-size:1rem; white-space:nowrap; }
+      .lvbadge{
+        display:inline-block; background:var(--gold); color:#5c3d00; font-weight:800;
+        border-radius:999px; padding:1px 10px; font-size:.8rem; margin-left:4px;
+        vertical-align:2px;
+      }
+      .xpbar{ height:10px; background:var(--line); border-radius:99px; overflow:hidden; width:130px; max-width:38vw; }
+      .xpbar > div{ height:100%; background:linear-gradient(90deg,var(--gold),var(--accent)); border-radius:99px; transition:width .6s ease; }
+      .xptext{ font-size:.72rem; color:var(--ink-soft); font-weight:700; }
+      .coins{
+        margin-left:auto; display:flex; align-items:center; gap:6px; font-weight:800; font-size:1.05rem;
+        background:var(--gold-soft); border:2px solid var(--gold); border-radius:999px; padding:4px 14px 4px 8px;
+      }
+      .coin-dot{ width:20px; height:20px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#ffe27a,var(--gold) 65%,#e09c00); border:2px solid #d18d00; display:inline-block; flex:none; }
+      .navrow{ display:flex; gap:8px; margin:12px 0 4px; flex-wrap:wrap; }
+      .navbtn{
+        border:2px solid var(--line); background:var(--card); color:var(--ink);
+        border-radius:999px; padding:8px 18px; font-weight:800; font-size:.95rem; min-height:44px;
+      }
+      .navbtn.on{ background:var(--teal); border-color:var(--teal); color:#fff; }
+      @media (prefers-color-scheme: dark){ .navbtn.on{ color:#06302a; } }
+
+      /* ---------- stage ---------- */
+      .stage{
+        position:relative; margin-top:12px; border-radius:28px; overflow:hidden;
+        background:linear-gradient(180deg,var(--sky) 0%,var(--sky2) 72%,var(--sand) 72.2%,var(--sand) 100%);
+        border:2px solid var(--line); min-height:330px;
+        display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+      }
+      .stage .deco{ position:absolute; inset:0; pointer-events:none; }
+      .stage .charbox{ width:min(290px,68vw); margin-top:26px; animation:bob 3.2s ease-in-out infinite; }
+      @keyframes bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-8px);} }
+      @media (prefers-reduced-motion: reduce){ .stage .charbox{ animation:none; } .xpbar>div{ transition:none; } }
+      .stage .rankline{
+        position:relative; margin:2px 10px 14px; text-align:center; font-weight:800; color:var(--stage-ink);
+        background:rgba(255,255,255,.75); border-radius:999px; padding:4px 16px; font-size:.92rem;
+      }
+      @media (prefers-color-scheme: dark){ .stage .rankline{ background:rgba(10,30,40,.55); } }
+      .bubble{
+        position:relative; background:var(--card); border:2px solid var(--line); border-radius:16px;
+        padding:12px 16px; margin-top:12px; font-weight:700; line-height:1.6; box-shadow:var(--shadow);
+      }
+      .bubble::before{
+        content:""; position:absolute; top:-11px; left:50%; margin-left:-9px;
+        border:9px solid transparent; border-bottom-color:var(--line); border-top:0;
+      }
+      .nextlv{ font-size:.85rem; color:var(--ink-soft); font-weight:700; margin-top:6px; text-align:center; }
+
+      /* ---------- grade tabs & topics ---------- */
+      .sec-title{ font-size:1.15rem; font-weight:800; margin:22px 0 10px; display:flex; align-items:center; gap:8px; }
+      .grades{ display:flex; gap:8px; flex-wrap:wrap; }
+      .gtab{
+        border:2px solid var(--line); background:var(--card); color:var(--ink);
+        border-radius:14px; padding:10px 20px; font-weight:800; font-size:1rem; min-height:48px;
+      }
+      .gtab.on{ background:var(--accent); border-color:var(--accent); color:#fff; }
+      .topics{ display:grid; grid-template-columns:1fr; gap:10px; margin-top:12px; }
+      @media (min-width:560px){ .topics{ grid-template-columns:1fr 1fr; } }
+      .topic{
+        text-align:left; background:var(--card); border:2px solid var(--line); border-radius:18px;
+        padding:14px 16px; box-shadow:var(--shadow); color:var(--ink); width:100%;
+        display:flex; flex-direction:column; gap:6px; min-height:56px;
+      }
+      .topic:active{ transform:scale(.99); }
+      .topic .tt{ font-weight:800; font-size:1.02rem; line-height:1.4; }
+      .topic .meta{ display:flex; justify-content:space-between; align-items:center; }
+      .stars{ color:var(--gold); font-size:1.05rem; letter-spacing:2px; }
+      .stars .off{ color:var(--line); }
+      .cleartag{ font-size:.75rem; font-weight:800; color:var(--teal-dark); background:#dff7f1; border-radius:999px; padding:2px 10px; }
+      @media (prefers-color-scheme: dark){ .cleartag{ background:#0d3a33; } }
+      .donetag{ font-size:.75rem; font-weight:800; color:var(--ink-soft); }
+
+      /* ---------- lesson slides ---------- */
+      .card{
+        background:var(--card); border:2px solid var(--line); border-radius:22px;
+        padding:20px 18px; box-shadow:var(--shadow); margin-top:14px;
+      }
+      .slide h2{ font-size:1.3rem; font-weight:800; line-height:1.45; margin-bottom:12px; }
+      .slide .lines{ font-size:1.02rem; line-height:1.9; font-weight:500; }
+      .slide .lines b{ color:var(--accent-dark); font-weight:800; }
+      .exbox{
+        background:var(--card2); border:2px dashed var(--teal); border-radius:16px;
+        padding:12px 16px; margin-top:14px;
+      }
+      .exbox .en{ font-size:1.25rem; font-weight:800; color:var(--teal-dark); line-height:1.4; }
+      .exbox .jp{ font-size:.92rem; color:var(--ink-soft); font-weight:700; margin-top:2px; }
+      .dots{ display:flex; gap:7px; justify-content:center; margin:16px 0 4px; }
+      .dots span{ width:11px; height:11px; border-radius:50%; background:var(--line); }
+      .dots span.on{ background:var(--accent); transform:scale(1.25); }
+      .btnrow{ display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+      .btn{
+        border-radius:999px; border:2px solid var(--line); background:var(--card); color:var(--ink);
+        font-weight:800; font-size:1rem; padding:10px 22px; min-height:48px;
+      }
+      .btn.primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
+      .btn.teal{ background:var(--teal); border-color:var(--teal); color:#fff; }
+      @media (prefers-color-scheme: dark){ .btn.teal{ color:#06302a; } }
+      .btn:disabled{ opacity:.4; cursor:default; }
+      .btn.grow{ flex:1; }
+      .backlink{ background:none; border:none; color:var(--teal-dark); font-weight:800; font-size:.95rem; padding:10px 4px; min-height:44px; }
+      .prog{ font-weight:800; color:var(--ink-soft); font-size:.9rem; }
+
+      /* ---------- quiz ---------- */
+      .qtext{ font-size:1.3rem; font-weight:800; line-height:1.7; margin:8px 0 4px; }
+      .qtext .blank{ color:var(--accent-dark); border-bottom:3px solid var(--accent); padding:0 8px; }
+      .qjp{ color:var(--ink-soft); font-weight:700; font-size:.95rem; margin-bottom:6px; }
+      .choices{ display:grid; grid-template-columns:1fr; gap:10px; margin-top:14px; }
+      @media (min-width:560px){ .choices{ grid-template-columns:1fr 1fr; } }
+      .choice{
+        text-align:left; background:var(--card2); border:2px solid var(--line); border-radius:16px;
+        padding:14px 16px; font-size:1.15rem; font-weight:800; color:var(--ink); min-height:56px;
+      }
+      .choice:hover{ border-color:var(--teal); }
+      .choice.right{ background:#e2f9ec; border-color:var(--good); color:#14713f; }
+      .choice.wrong{ background:#fde7ee; border-color:var(--bad); color:#a4133c; animation:shake .35s; }
+      @media (prefers-color-scheme: dark){
+        .choice.right{ background:#0f3524; color:#7bf0ae; }
+        .choice.wrong{ background:#3d1220; color:#fda4af; }
+      }
+      @keyframes shake{ 0%,100%{transform:translateX(0);} 25%{transform:translateX(-6px);} 75%{transform:translateX(6px);} }
+      .feedback{ margin-top:14px; border-radius:16px; padding:12px 16px; font-weight:700; line-height:1.7; display:none; }
+      .feedback.show{ display:block; }
+      .feedback.ok{ background:#e2f9ec; border:2px solid var(--good); }
+      .feedback.ng{ background:#fde7ee; border:2px solid var(--bad); }
+      @media (prefers-color-scheme: dark){ .feedback.ok{ background:#0f3524; } .feedback.ng{ background:#3d1220; } }
+      .feedback .gain{ color:#b97b00; font-weight:800; }
+      .bigstars{ font-size:2.4rem; color:var(--gold); letter-spacing:6px; text-align:center; }
+      .bigstars .off{ color:var(--line); }
+      .result-num{ text-align:center; font-weight:800; font-size:1.1rem; line-height:2; }
+      .center{ text-align:center; }
+
+      /* ---------- shop / closet ---------- */
+      .shopgrid{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:12px; }
+      @media (min-width:560px){ .shopgrid{ grid-template-columns:repeat(3,1fr); } }
+      .item{
+        background:var(--card); border:2px solid var(--line); border-radius:18px; padding:12px;
+        display:flex; flex-direction:column; align-items:center; gap:6px; box-shadow:var(--shadow); text-align:center;
+      }
+      .item .ic{ width:84px; height:84px; }
+      .item .nm{ font-weight:800; font-size:.95rem; line-height:1.35; }
+      .item .slot{ font-size:.72rem; color:var(--ink-soft); font-weight:700; }
+      .item .buy{
+        border-radius:999px; border:2px solid var(--gold); background:var(--gold-soft); color:var(--ink);
+        font-weight:800; padding:8px 16px; min-height:44px; width:100%;
+      }
+      .item .buy:disabled{ opacity:.45; }
+      .item .buy.eq{ background:var(--teal); border-color:var(--teal); color:#fff; }
+      @media (prefers-color-scheme: dark){ .item .buy.eq{ color:#06302a; } }
+      .item .buy.owned{ background:var(--card2); border-color:var(--teal); color:var(--teal-dark); }
+      .slotgroup{ margin-top:18px; }
+      .slotgroup h3{ font-size:1rem; font-weight:800; margin-bottom:8px; }
+      .chargrid{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:12px; }
+      @media (min-width:560px){ .chargrid{ grid-template-columns:repeat(3,1fr); } }
+      .charcard{
+        background:var(--card); border:2px solid var(--line); border-radius:18px; padding:10px;
+        display:flex; flex-direction:column; align-items:center; gap:2px; box-shadow:var(--shadow); color:var(--ink);
+      }
+      .charcard.on{ border-color:var(--accent); background:#fff4ef; }
+      @media (prefers-color-scheme: dark){ .charcard.on{ background:#3d2a20; } }
+      .charcard .cv{ width:110px; height:116px; }
+      .charcard .nm{ font-weight:800; }
+      .charcard .sp{ font-size:.75rem; color:var(--ink-soft); font-weight:700; }
+
+      /* ---------- overlay / confetti ---------- */
+      .overlay{
+        position:fixed; inset:0; background:rgba(20,40,50,.55); display:none;
+        align-items:center; justify-content:center; padding:18px; z-index:50;
+      }
+      .overlay.show{ display:flex; }
+      .modal{
+        background:var(--card); border-radius:24px; padding:22px; max-width:400px; width:100%;
+        text-align:center; box-shadow:0 12px 40px rgba(0,0,0,.3); max-height:88vh; overflow:auto;
+      }
+      .modal .cv{ width:190px; height:200px; margin:0 auto; }
+      .modal h2{ font-size:1.4rem; font-weight:800; margin:6px 0; }
+      .confetti{ position:fixed; top:-14px; width:11px; height:15px; z-index:60; border-radius:2px; pointer-events:none; animation:fall linear forwards; }
+      @keyframes fall{ to{ transform:translateY(105vh) rotate(560deg); } }
+      @media (prefers-reduced-motion: reduce){ .confetti{ display:none; } }
+      .view{ display:none; }
+      .view.on{ display:block; }
+      .toast{
+        position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(80px);
+        background:var(--ink); color:var(--bg); font-weight:800; border-radius:999px; padding:10px 22px;
+        z-index:70; transition:transform .3s ease; max-width:92vw; text-align:center; font-size:.95rem;
+      }
+      .toast.show{ transform:translateX(-50%) translateY(0); }
+      .hidden{ display:none !important; }
+
+      /* ---------- 共有版（プロフィール／家族コード同期） ---------- */
+      .tagpill{ display:inline-block; background:var(--gold); color:#5c3d00; font-weight:800; border-radius:999px; padding:3px 14px; font-size:.82rem; }
+      .notice{
+        background:var(--gold-soft); border:2px solid var(--gold); border-radius:16px;
+        padding:12px 16px; font-size:.9rem; font-weight:600; line-height:1.8; margin:12px 0;
+      }
+      .sync-status{ display:inline-flex; align-items:center; gap:7px; font-size:.85rem; font-weight:700; color:var(--ink-soft); }
+      .sync-dot{ width:10px; height:10px; border-radius:50%; background:#b6c6cc; flex:none; display:inline-block; }
+      .sync-dot.ok{ background:var(--good); }
+      .sync-dot.busy{ background:var(--gold); }
+      .sync-dot.off{ background:var(--bad); }
+      .syncpill{
+        display:inline-flex; align-items:center; gap:6px; font-size:.8rem; font-weight:700; color:var(--ink-soft);
+        background:var(--card); border:2px solid var(--line); border-radius:999px; padding:8px 14px; min-height:44px;
+      }
+      .family-code{
+        font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:1.3rem; font-weight:800; letter-spacing:2px;
+        text-align:center; background:var(--card2); border:2px dashed var(--teal); border-radius:14px; padding:12px 8px; word-break:break-all;
+      }
+      .txtinput, .txtarea{
+        width:100%; border:2px solid var(--line); border-radius:12px; padding:11px 14px;
+        background:var(--card); color:var(--ink); font-family:inherit; font-size:1rem; font-weight:700;
+      }
+      .txtarea{ min-height:84px; font-weight:500; font-size:.85rem; word-break:break-all; resize:vertical; }
+      .profile-list{ display:grid; gap:10px; margin-top:10px; }
+      .profile-item{
+        display:flex; gap:12px; align-items:center; border:2px solid var(--line); border-radius:16px;
+        padding:10px 12px; background:var(--card);
+      }
+      .profile-item.active{ border-color:var(--accent); background:#fff4ef; }
+      @media (prefers-color-scheme: dark){ .profile-item.active{ background:#3d2a20; } }
+      .profile-item .pava{ width:58px; height:61px; flex:none; }
+      .profile-meta{ flex:1; min-width:0; font-size:.85rem; color:var(--ink-soft); font-weight:700; line-height:1.55; }
+      .profile-meta .pnm{ font-size:1rem; color:var(--ink); font-weight:800; }
+      .profile-actions{ display:flex; flex-direction:column; gap:6px; flex:none; }
+      .profile-actions .btn{ padding:8px 14px; min-height:40px; font-size:.88rem; }
+      .kv{ display:flex; justify-content:space-between; gap:12px; padding:7px 0; border-bottom:1px dashed var(--line); font-size:.95rem; }
+      .kv:last-child{ border-bottom:none; }
+      .kv span{ color:var(--ink-soft); font-weight:700; flex:none; }
+      .kv strong{ text-align:right; }
+      .card h3{ font-size:1.02rem; font-weight:800; margin-bottom:8px; }
+      .setup-char-note{ font-size:.8rem; color:var(--ink-soft); font-weight:700; text-align:center; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <!-- SETUP（共有版：プロフィール選択・作成） -->
+      <section class="view on" id="view-setup">
+        <span class="tagpill">英検文法 ・ 家族共有版（クラウド自動同期）</span>
+        <h1 style="font-size:1.55rem;font-weight:800;line-height:1.4;margin:10px 0 4px;">📚 English Island 文法版へ ようこそ！</h1>
+        <div class="notice"><strong>共有の仕組みについて：</strong>進行データはクラウド（Firebase）に自動保存されます。別の端末で続きを遊ぶときは、その端末で「きろく」画面に表示される<strong>家族コード</strong>を、この家のコードに合わせてください（下の「すでに遊んだことがある人へ」からも入力できます）。クラウドにつながらないときは端末内に保存され、そのまま遊べます。<br><strong>プロフィール（セーブデータ）は最大4人分まで作れます。</strong>あいぼう・XP・コイン・クリア記録は1人ずつ別々に残り、家族コードは家の共通キー1つで、全員分がまとめて同期されます。家族コードは普通の English Island と同じ文字列で大丈夫です（文法版の記録は文法版どうしで同期されます）。</div>
+        <p class="sync-status"><span class="sync-dot syncDot"></span><span class="syncText">クラウドに接続しています…</span></p>
+        <p style="font-weight:700;line-height:1.7;margin:10px 0 0;">スライド解説で文法を学んでから、もんだいに挑戦するタイプの勉強アプリです。正解するとXPとコインが貯まって、あいぼうがレベル1〜10に成長します。コインでショップの装飾を買って、着せ替えもできます。</p>
+
+        <div class="card" id="profileCardSetup" style="display:none;">
+          <h3>だれが あそぶ？（プロフィールを えらんでね）</h3>
+          <p style="font-weight:700;color:var(--ink-soft);margin:0;font-size:.9rem;">あそぶ人を選ぶと、その人のあいぼう・コイン・記録で続きから遊べます。記録はプロフィールごとに別々です。</p>
+          <div class="profile-list" id="profileListSetup"></div>
+        </div>
+        <div class="btnrow">
+          <button class="btn grow" id="setupBackBtn" type="button" style="display:none;">← もどる（あそび中のプロフィールへ）</button>
+        </div>
+        <div class="card">
+          <h3>あたらしい プロフィールを つくる</h3>
+          <p style="font-weight:700;color:var(--ink-soft);margin:0 0 6px;font-size:.9rem;">はじめての人・きょうだい用にもう1人分作りたいときは、ここから作ってね（最大4人分まで）。</p>
+          <p style="font-weight:800;margin:12px 0 6px;">① チャレンジする 級を えらんでね</p>
+          <div class="grades" id="setupGradeTabs"></div>
+          <p style="font-weight:800;margin:16px 0 6px;">② あいぼうを えらんでね</p>
+          <div class="chargrid" id="setupCharGrid"></div>
+          <p style="font-weight:800;margin:16px 0 6px;">③ あそぶ人の なまえを 入れてね</p>
+          <input type="text" class="txtinput" id="setupNameInput" placeholder="れい：ゆうの" maxlength="12" />
+          <div class="btnrow">
+            <button class="btn primary grow" id="setupStartBtn" type="button">ぼうけん スタート！</button>
+          </div>
+          <p id="setupMsg" style="font-weight:800;color:var(--bad);margin:8px 0 0;"></p>
+        </div>
+        <div class="card">
+          <h3>すでに あそんだことが ある人へ</h3>
+          <p style="font-weight:800;margin:4px 0 6px;">家族コードで つづきから（おすすめ）</p>
+          <p style="font-weight:700;color:var(--ink-soft);margin:0 0 8px;font-size:.9rem;">家族の端末の「きろく」画面に表示されている家族コードを入れると、クラウドにある最新の記録を読み込んで、同じ続きから遊べます。</p>
+          <input type="text" class="txtinput" id="joinCodeSetup" placeholder="家族コード（れい：ABCD-EFGH-JKMN-PQRS）" maxlength="24" autocomplete="off" style="text-transform:uppercase;" />
+          <div class="btnrow">
+            <button class="btn teal grow" id="joinSetupBtn" type="button">家族コードで つづきを よみこむ</button>
+          </div>
+          <p id="joinSetupMsg" style="font-weight:800;margin:8px 0 0;"></p>
+          <hr style="border:none;border-top:1px solid var(--line);margin:16px 0;" />
+          <p style="font-weight:800;margin:4px 0 6px;">バックアップコードで つづきから</p>
+          <p style="font-weight:700;color:var(--ink-soft);margin:0 0 8px;font-size:.9rem;">家族からもらった「バックアップコード」があれば、つづきから遊べます。コードをはりつけてください。</p>
+          <textarea class="txtarea" id="importSetup" placeholder="バックアップコードを ここに はりつけ"></textarea>
+          <div class="btnrow">
+            <button class="btn grow" id="importSetupBtn" type="button">コードから つづきを よみこむ</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- status bar -->
+      <div class="statusbar hidden" id="statusBar">
+        <div class="mini" id="sbChar"></div>
+        <div class="who">
+          <div class="nm"><span id="sbName">モミ</span><span class="lvbadge" id="sbLv">Lv.1</span></div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:3px;">
+            <div class="xpbar"><div id="sbXp" style="width:0%"></div></div>
+            <span class="xptext" id="sbXpText"></span>
+          </div>
+        </div>
+        <div class="coins"><span class="coin-dot"></span><span id="sbCoins">0</span></div>
+      </div>
+      <div class="navrow hidden" id="navRow">
+        <button class="navbtn on" id="navHome" type="button">🏠 ホーム</button>
+        <button class="navbtn" id="navShop" type="button">🛍️ ショップ</button>
+        <button class="navbtn" id="navCloset" type="button">👗 きせかえ</button>
+        <button class="navbtn" id="navChars" type="button">🐾 あいぼう</button>
+        <button class="navbtn" id="navRecord" type="button">📊 きろく</button>
+        <span class="syncpill"><span class="sync-dot syncDot"></span><span class="syncText">接続中…</span></span>
+      </div>
+
+      <!-- HOME -->
+      <section class="view" id="view-home">
+        <div class="stage">
+          <svg class="deco" viewBox="0 0 780 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <circle cx="660" cy="52" r="30" fill="#ffd93b" opacity="0.9"/>
+            <g fill="#ffffff" opacity="0.85">
+              <ellipse cx="120" cy="52" rx="46" ry="17"/><ellipse cx="152" cy="44" rx="34" ry="14"/>
+              <ellipse cx="430" cy="34" rx="38" ry="13"/><ellipse cx="456" cy="28" rx="26" ry="11"/>
+            </g>
+            <g fill="#ffffff" opacity="0.5">
+              <ellipse cx="90" cy="262" rx="60" ry="9"/><ellipse cx="690" cy="270" rx="70" ry="10"/>
+            </g>
+          </svg>
+          <div class="charbox" id="stageChar"></div>
+          <div class="rankline" id="rankLine"></div>
+        </div>
+        <div class="bubble" id="homeBubble"></div>
+        <div class="nextlv" id="nextLv"></div>
+
+        <div class="card">
+          <h3>👧👦 プロフィールを かえる</h3>
+          <p style="font-weight:700;color:var(--ink-soft);margin:0;font-size:.9rem;">コイン・XP・クリア記録はプロフィールごとに別々です。かえると、その人の続きから遊べます。</p>
+          <div class="profile-list" id="profileListHome"></div>
+          <div class="btnrow">
+            <button class="btn grow" id="homeNewProfileBtn" type="button">＋ あたらしい プロフィールを つくる</button>
+          </div>
+        </div>
+
+        <h2 class="sec-title">📚 まなぶ きゅう を えらんでね</h2>
+        <div class="grades" id="gradeTabs"></div>
+        <div class="topics" id="topicList"></div>
+      </section>
+
+      <!-- LESSON -->
+      <section class="view" id="view-lesson">
+        <button class="backlink" id="lessonBack" type="button">← もどる</button>
+        <span class="prog" id="lessonProg"></span>
+        <div class="card slide">
+          <h2 id="slideTitle"></h2>
+          <div class="lines" id="slideLines"></div>
+          <div class="exbox" id="slideEx">
+            <div class="en" id="slideEn"></div>
+            <div class="jp" id="slideJp"></div>
+          </div>
+        </div>
+        <div class="dots" id="slideDots"></div>
+        <div class="btnrow">
+          <button class="btn" id="slidePrev" type="button">← まえ</button>
+          <button class="btn primary grow" id="slideNext" type="button">つぎへ →</button>
+        </div>
+        <div class="btnrow">
+          <button class="btn grow hidden" id="slideToQuiz" type="button" style="background:var(--teal);border-color:var(--teal);color:#fff;">✏️ もんだいに ちょうせん！</button>
+        </div>
+      </section>
+
+      <!-- QUIZ -->
+      <section class="view" id="view-quiz">
+        <button class="backlink" id="quizBack" type="button">← やめる</button>
+        <span class="prog" id="quizProg"></span>
+        <div class="card">
+          <div class="qtext en" id="qText"></div>
+          <div class="qjp" id="qJp"></div>
+          <div class="choices" id="qChoices"></div>
+          <div class="feedback" id="qFeedback"></div>
+          <div class="btnrow">
+            <button class="btn teal grow hidden" id="qNext" type="button">つぎの もんだいへ →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESULT -->
+      <section class="view" id="view-result">
+        <div class="card center">
+          <h2 style="font-size:1.35rem;font-weight:800;">🎉 おつかれさま！</h2>
+          <div class="bigstars" id="resStars"></div>
+          <div class="result-num" id="resText"></div>
+          <div class="btnrow" style="justify-content:center;">
+            <button class="btn" id="resRetry" type="button">もういちど</button>
+            <button class="btn primary" id="resHome" type="button">トピック いちらんへ</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SHOP -->
+      <section class="view" id="view-shop">
+        <h2 class="sec-title">🛍️ ショップ</h2>
+        <p style="font-weight:700;color:var(--ink-soft);margin:0;">もんだいを といて あつめた コインで、かざりを かえるよ。かった ものは「きせかえ」で つけられるよ。</p>
+        <div class="shopgrid" id="shopGrid"></div>
+      </section>
+
+      <!-- CLOSET -->
+      <section class="view" id="view-closet">
+        <h2 class="sec-title">👗 きせかえ</h2>
+        <div class="stage" style="min-height:300px;">
+          <div class="charbox" id="closetChar" style="width:min(250px,60vw);"></div>
+          <div class="rankline">いまの すがた</div>
+        </div>
+        <div id="closetSlots"></div>
+      </section>
+
+      <!-- CHARACTERS -->
+      <section class="view" id="view-chars">
+        <h2 class="sec-title">🐾 あいぼうを えらぼう</h2>
+        <p style="font-weight:700;color:var(--ink-soft);margin:0;">いっしょに べんきょうする なかま。いつでも かえられるよ。レベルと コインは そのまま ひきつがれるよ。</p>
+        <div class="chargrid" id="charGrid"></div>
+      </section>
+
+      <!-- RECORD（保護者向け・共有設定） -->
+      <section class="view" id="view-record">
+        <h2 class="sec-title">📊 学習の きろく（保護者向け）</h2>
+        <div class="card">
+          <h3>これまでの 成績</h3>
+          <div id="statsBox"></div>
+        </div>
+        <div class="card">
+          <h3>👧👦 プロフィール（セーブデータ）</h3>
+          <p style="font-weight:700;color:var(--ink-soft);margin:0;font-size:.9rem;">最大4つまで作れます。切り替えると、その子のあいぼう・コイン・XP・クリア記録・級で遊べます。家族コードが同じ端末では、全プロフィールがまとめて同期されます。</p>
+          <div class="profile-list" id="profileListRecord"></div>
+          <div class="btnrow">
+            <button class="btn grow" id="recordNewProfileBtn" type="button">＋ あたらしい プロフィールを つくる</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>家族で データを 共有する（クラウド自動同期）</h3>
+          <p style="font-weight:700;color:var(--ink-soft);margin:0;font-size:.9rem;">進行データは Firebase（クラウド）に自動で保存され、家族コードが同じ端末同士ではいつも新しい方の記録が使われます。別の端末で続きを遊ぶときは、その端末で下の家族コードを入力してください。プロフィールは全員分が、この1つの家族コードでまとめて同期されます。家族コードは普通の English Island と同じ文字列で大丈夫です（文法版の記録は文法版どうしで同期されます）。</p>
+          <p class="sync-status" style="margin-top:10px;"><span class="sync-dot syncDot"></span><span class="syncText">クラウドに接続しています…</span></p>
+          <p style="font-weight:700;color:var(--ink-soft);margin:12px 0 4px;font-size:.9rem;">この端末の 家族コード</p>
+          <div class="family-code" id="familyCodeBox">----</div>
+          <div class="btnrow">
+            <button class="btn grow" id="copyCodeBtn" type="button">家族コードを コピー</button>
+            <button class="btn grow" id="syncNowBtn" type="button">いま クラウドと 同期する</button>
+          </div>
+          <p id="codeMsg" style="font-weight:700;color:var(--ink-soft);margin:8px 0 0;font-size:.9rem;"></p>
+          <hr style="border:none;border-top:1px solid var(--line);margin:16px 0;" />
+          <h3>別の端末の 家族コードで 読み込む</h3>
+          <p style="font-weight:700;color:var(--ink-soft);margin:0 0 8px;font-size:.9rem;">家族コードを入力すると、クラウド側のデータを優先してこの端末に取り込みます。今の端末の記録はクラウドの記録に置きかわります。</p>
+          <input type="text" class="txtinput" id="joinCodeInput" placeholder="家族コードを 入力" maxlength="24" autocomplete="off" style="text-transform:uppercase;" />
+          <div class="btnrow">
+            <button class="btn teal grow" id="joinCodeBtn" type="button">この 家族コードで つづきを 読み込む</button>
+          </div>
+          <p id="joinMsg" style="font-weight:800;margin:8px 0 0;"></p>
+          <p style="font-weight:700;color:var(--ink-soft);margin:10px 0 0;font-size:.85rem;">※ 家族コードは合言葉のようなものです。家族以外には教えないでください。クラウドにつながらない環境では、データはこの端末内に保存されて遊べます（つながったときに自動で送られます）。</p>
+        </div>
+        <div class="card">
+          <h3>バックアップコード（手動での引き継ぎ）</h3>
+          <p style="font-weight:700;color:var(--ink-soft);margin:0;font-size:.9rem;">クラウドが使えないときのための手動方式です。コードには<strong>全プロフィール分</strong>の記録が入っています。下のコードをコピーして、相手の端末の「コードから読み込む」に貼り付けると、その時点の記録を引き継げます。</p>
+          <div class="btnrow">
+            <button class="btn primary grow" id="exportBtn" type="button">バックアップコードを 作る</button>
+          </div>
+          <textarea class="txtarea" id="exportBox" readonly placeholder="ここに コードが 表示されます" style="margin-top:10px;"></textarea>
+          <div class="btnrow">
+            <button class="btn grow" id="copyBackupBtn" type="button">コードを コピーする</button>
+          </div>
+          <p id="copyMsg" style="font-weight:700;color:var(--ink-soft);margin:8px 0 0;font-size:.9rem;"></p>
+          <hr style="border:none;border-top:1px solid var(--line);margin:16px 0;" />
+          <h3>コードから 読み込む</h3>
+          <textarea class="txtarea" id="importBox" placeholder="もらった コードを ここに はりつけ"></textarea>
+          <div class="btnrow">
+            <button class="btn grow" id="importBtn" type="button" style="background:var(--accent);border-color:var(--accent);color:#fff;">この コードで つづきから 遊ぶ</button>
+          </div>
+          <p id="importMsg" style="font-weight:800;margin:8px 0 0;"></p>
+        </div>
+        <div class="card">
+          <h3>英検の級について</h3>
+          <p style="font-weight:700;line-height:1.9;margin:0;">級はホーム画面の級タブからいつでも変更できます。あいぼう・コイン・XP・クリア記録はそのまま引き継がれ、変更はクラウドにも自動保存されます。<br>・5級：be動詞、一般動詞、代名詞、進行形、can など<br>・4級：過去形、未来、比較、不定詞、動名詞、助動詞<br>・3級：受動態、現在完了、関係代名詞、分詞、間接疑問文<br>・準2級：現在完了進行形、仮定法、関係副詞、分詞構文、使役動詞</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- LEVEL UP MODAL -->
+    <div class="overlay" id="lvOverlay">
+      <div class="modal">
+        <div style="font-weight:800;color:var(--accent-dark);">🎉 レベルアップ！</div>
+        <div class="cv" id="lvChar"></div>
+        <h2 id="lvTitle"></h2>
+        <p id="lvText" style="font-weight:700;line-height:1.7;margin:4px 0 0;"></p>
+        <div class="btnrow" style="justify-content:center;">
+          <button class="btn primary" id="lvClose" type="button">やったー！</button>
+        </div>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <script>
+    "use strict";
+    /* ================= 学習データ ================= */
+    var GRADES = [
+      { id:"g5", label:"5級" }, { id:"g4", label:"4級" },
+      { id:"g3", label:"3級" }, { id:"g2", label:"準2級" }
+    ];
+    var TOPICS = {
+    g5: [
+      { id:"g5-be", t:"be動詞（am・is・are）",
+        slides:[
+          { h:"be動詞は「〜です」の ことば", b:["be動詞は「〜です」「〜に いる」という 意味です。","<b>だれ・なに</b>（主語）によって、形が かわります。"], ex:["I am a student.","わたしは 生徒です。"] },
+          { h:"主語で 形が きまるよ", b:["I → <b>am</b>","you・we・they → <b>are</b>","he・she・it → <b>is</b>"], ex:["She is my friend.","彼女は わたしの 友だちです。"] },
+          { h:"疑問文は 前に 出すだけ", b:["「〜ですか？」は be動詞を 文の 前に 出します。","短く する 形も あるよ：is not = <b>isn't</b>、are not = <b>aren't</b>。"], ex:["Are you happy? — Yes, I am.","あなたは うれしいですか？ — はい、うれしいです。"] }
+        ],
+        quiz:[
+          { q:"I ___ a student.", jp:"わたしは 生徒です。", c:["am","is","are","be"], a:0, w:"I のときは am を使います。" },
+          { q:"She ___ my sister.", jp:"彼女は わたしの 姉（妹）です。", c:["am","is","are","be"], a:1, w:"she は三人称単数なので is です。" },
+          { q:"They ___ very happy.", jp:"彼らは とても うれしいです。", c:["is","am","are","be"], a:2, w:"they のときは are を使います。" },
+          { q:"He ___ not a teacher.", jp:"彼は 先生では ありません。", c:["is","are","am","does"], a:0, w:"he には is。is not（isn't）が 否定の形です。" },
+          { q:"___ you from Osaka?", jp:"あなたは 大阪出身ですか？", c:["Is","Am","Are","Do"], a:2, w:"you には are。疑問文では be動詞を 前に出します。" }
+        ]},
+      { id:"g5-s", t:"一般動詞と 三単現の s",
+        slides:[
+          { h:"ふつうの 動詞は 一般動詞", b:["play（あそぶ）、like（好き）など、動きを あらわす ことばです。","I・you・we・they のときは、動詞は <b>そのまま</b> の形。"], ex:["I play soccer.","わたしは サッカーを します。"] },
+          { h:"he・she・it には s が つく", b:["主語が he・she・it（と それと同じ 人・もの）のとき、動詞に <b>s</b> が つきます。これが「三単現の s」です。","watch → watch<b>es</b>、study → stud<b>ies</b> のような 変化も あるよ。"], ex:["He plays soccer.","彼は サッカーを します。"] },
+          { h:"s の つけ方 ルール", b:["ふつうは s：play → plays","ch・sh・s で 終わる語は es：watch → watches","「子音字＋y」で 終わる語は y を i に かえて es：study → studies"], ex:["She watches TV.","彼女は テレビを 見ます。"] }
+        ],
+        quiz:[
+          { q:"Tom ___ soccer every Sunday.", jp:"トムは 毎週日曜 サッカーを します。", c:["play","plays","playing","played"], a:1, w:"Tom は三人称単数なので plays です。" },
+          { q:"She ___ TV after dinner.", jp:"彼女は 夕食のあと テレビを 見ます。", c:["watch","watchs","watches","watching"], a:2, w:"ch で終わる動詞は es が ついて watches。" },
+          { q:"My mother ___ English.", jp:"わたしの母は 英語を 教えます。", c:["teach","teaches","teachies","teaching"], a:1, w:"teach は ch で終わるので teaches。" },
+          { q:"Ken ___ to school by bus.", jp:"ケンは バスで 学校へ 行きます。", c:["go","gos","goes","going"], a:2, w:"go → goes と es が つきます。" },
+          { q:"They ___ tennis on Sundays.", jp:"彼らは 日曜に テニスを します。", c:["plays","play","playing","playes"], a:1, w:"they のときは s は つきません。play のままです。" }
+        ]},
+      { id:"g5-pro", t:"代名詞（I・my・me）",
+        slides:[
+          { h:"代名詞は 名前の かわり", b:["人の 名前を 何度も 言わないように、短い ことばに かえたもの です。","「わたしは」は <b>I</b>、「わたしの」は <b>my</b>、「わたしを・に」は <b>me</b>。"], ex:["I love my dog.","わたしは わたしの 犬が 大好きです。"] },
+          { h:"「〜は」「〜の」「〜を」で かわる", b:["he（彼は）・his（彼の）・him（彼を）","she（彼女は）・her（彼女の／彼女を）","they（彼らは）・their（彼らの）・them（彼らを）"], ex:["I know him.","わたしは 彼を 知っています。"] },
+          { h:"文の どこに あるか 見よう", b:["文の はじめ（主語）→ I・he・she・they","名詞の 前 → my・his・her・their","動詞の あと → me・him・her・them"], ex:["Look at me!","わたしを 見て！"] }
+        ],
+        quiz:[
+          { q:"___ am Ken. Nice to meet you.", jp:"わたしは ケンです。", c:["Me","My","I","Mine"], a:2, w:"文のはじめで「〜は」になるのは I です。" },
+          { q:"This is ___ book.", jp:"これは わたしの 本です。", c:["I","me","my","mine"], a:2, w:"名詞（book）の前では my「わたしの」を使います。" },
+          { q:"I like ___ very much.", jp:"わたしは 彼が とても 好きです。", c:["he","his","him","her"], a:2, w:"動詞 like のあとでは him「彼を」です。" },
+          { q:"___ is my best friend.", jp:"彼女は わたしの 一番の 友だちです。", c:["Her","She","Hers","Him"], a:1, w:"文のはじめの「彼女は」は She です。" },
+          { q:"Look at ___! We are dancing.", jp:"わたしたちを 見て！", c:["we","us","our","they"], a:1, w:"at のあとでは us「わたしたちを」です。" }
+        ]},
+      { id:"g5-do", t:"Do・Does の 文（疑問文・否定文）",
+        slides:[
+          { h:"一般動詞の 疑問文は Do・Does", b:["「〜しますか？」は 文の前に <b>Do</b> を つけます。","主語が he・she・it のときは <b>Does</b> を つけて、動詞の s は 消えます。"], ex:["Do you like music?","あなたは 音楽が 好きですか？"] },
+          { h:"否定文は don't・doesn't", b:["「〜しません」は 動詞の前に <b>don't</b>（do not）。","he・she・it のときは <b>doesn't</b>（does not）で、動詞は もとの形に もどります。"], ex:["She doesn't play tennis.","彼女は テニスを しません。"] },
+          { h:"Does のあとは s なし！", b:["Does he play…? の play に s が ないのは、s が Does に うつったから。","これが 一番 まちがえやすい ポイントです。"], ex:["Does he speak English?","彼は 英語を 話しますか？"] }
+        ],
+        quiz:[
+          { q:"___ you like animals?", jp:"あなたは 動物が 好きですか？", c:["Does","Do","Is","Are"], a:1, w:"you の疑問文は Do から始めます。" },
+          { q:"___ Ken play the piano?", jp:"ケンは ピアノを ひきますか？", c:["Do","Does","Is","Are"], a:1, w:"Ken は三人称単数なので Does です。" },
+          { q:"I ___ like fish very much.", jp:"わたしは 魚が あまり 好きでは ありません。", c:["doesn't","don't","isn't","not"], a:1, w:"I の否定は don't を使います。" },
+          { q:"She ___ play soccer.", jp:"彼女は サッカーを しません。", c:["don't","doesn't","isn't","not"], a:1, w:"she の否定は doesn't。動詞は原形 play です。" },
+          { q:"Does she ___ a cat?", jp:"彼女は 猫を 飼っていますか？", c:["has","have","having","haves"], a:1, w:"Does のあとの動詞は原形 have です。" }
+        ]},
+      { id:"g5-ing", t:"現在進行形（〜している）",
+        slides:[
+          { h:"「いま 〜している」は 進行形", b:["形は <b>be動詞 ＋ 動詞のing形</b> です。","「いつも する」ではなく「いま ちょうど している」動きに 使います。"], ex:["I am studying now.","わたしは いま 勉強しています。"] },
+          { h:"ing の つけ方", b:["ふつうは そのまま ing：play → playing","e で 終わる語は e を とる：make → making","「短母音＋子音」で 終わる語は 最後の字を 重ねる：run → running、swim → swimming"], ex:["He is running.","彼は 走っています。"] },
+          { h:"疑問文も be動詞を 前へ", b:["Are you …ing? のように、be動詞を 前に 出します。","答えは Yes, I am. / No, I'm not. のように be動詞で 答えます。"], ex:["What are you doing?","あなたは 何を していますか？"] }
+        ],
+        quiz:[
+          { q:"I am ___ English now.", jp:"わたしは いま 英語を 勉強しています。", c:["study","studying","studies","studied"], a:1, w:"am のあとは ing形 studying です。" },
+          { q:"She is ___ in the park.", jp:"彼女は 公園で 走っています。", c:["run","runs","running","runing"], a:2, w:"run は n を重ねて running です。" },
+          { q:"They are ___ soccer now.", jp:"彼らは いま サッカーを しています。", c:["play","plays","playing","played"], a:2, w:"are のあとは playing です。" },
+          { q:"He is ___ a picture.", jp:"彼は 絵を かいています。", c:["draw","drawing","draws","drew"], a:1, w:"is のあとは ing形 drawing です。" },
+          { q:"What are you ___ ?", jp:"あなたは 何を していますか？", c:["do","does","doing","did"], a:2, w:"are you のあとは doing です。" }
+        ]},
+      { id:"g5-can", t:"can と Let's・命令文",
+        slides:[
+          { h:"can は「〜できる」", b:["形は <b>can ＋ 動詞の原形</b>。主語が he・she でも can は かわりません。","三単現の s も つきません。"], ex:["She can swim fast.","彼女は 速く 泳げます。"] },
+          { h:"Let's は「〜しよう」", b:["<b>Let's ＋ 動詞の原形</b> で、いっしょに する ことを さそいます。","答えは Sure. / OK. / Sorry. など。"], ex:["Let's play tennis.","テニスを しよう。"] },
+          { h:"命令文は 動詞から 始める", b:["「〜しなさい」は 主語を 言わずに 動詞から 始めます。","やさしく 言うときは please を つけます。「静かに」は Be quiet. のように be動詞の 命令文も あります。"], ex:["Be quiet, please.","静かに してください。"] }
+        ],
+        quiz:[
+          { q:"I can ___ very fast.", jp:"わたしは とても 速く 走れます。", c:["runs","run","running","ran"], a:1, w:"can のあとは原形 run です。" },
+          { q:"Can you swim? — Yes, I ___.", jp:"泳げますか？ — はい、泳げます。", c:["do","am","can","swim"], a:2, w:"Can で聞かれたら can で答えます。" },
+          { q:"Let's ___ to the park.", jp:"公園へ 行こう。", c:["goes","going","go","went"], a:2, w:"Let's のあとは原形 go です。" },
+          { q:"___ quiet, please.", jp:"静かに してください。", c:["Is","Are","Be","Do"], a:2, w:"命令文では Be quiet. と言います。" },
+          { q:"She can ___ the piano well.", jp:"彼女は ピアノを 上手に ひけます。", c:["plays","playing","play","played"], a:2, w:"can のあとは原形。s はつきません。" }
+        ]}
+    ],
+    g4: [
+      { id:"g4-past", t:"過去形（〜した）",
+        slides:[
+          { h:"過去形は「〜した・〜だった」", b:["終わった ことを 言うときは 動詞を 過去形に します。","ふつうは 動詞に <b>ed</b> を つけます：play → played、watch → watched。"], ex:["I watched TV last night.","わたしは 昨夜 テレビを 見ました。"] },
+          { h:"不規則に かわる 動詞", b:["go → <b>went</b>、see → <b>saw</b>、have → <b>had</b>、buy → <b>bought</b>、eat → <b>ate</b> など、形が 大きく かわる 動詞が あります。","これは 覚えるしか ありません。よく出る ものから 覚えよう。"], ex:["He went to Kyoto.","彼は 京都へ 行きました。"] },
+          { h:"過去の 疑問文は Did", b:["「〜しましたか？」は <b>Did</b> を 前に つけて、動詞は <b>原形に もどし</b> ます。","否定は didn't ＋ 原形です。"], ex:["Did you see it?","あなたは それを 見ましたか？"] }
+        ],
+        quiz:[
+          { q:"I ___ TV last night.", jp:"わたしは 昨夜 テレビを 見ました。", c:["watch","watching","watched","watches"], a:2, w:"last night（昨夜）なので過去形 watched です。" },
+          { q:"He ___ to Kyoto yesterday.", jp:"彼は 昨日 京都へ 行きました。", c:["go","goes","went","gone"], a:2, w:"go の過去形は went です。" },
+          { q:"She ___ a new bag last week.", jp:"彼女は 先週 新しい バッグを 買いました。", c:["buy","buys","buyed","bought"], a:3, w:"buy の過去形は bought です。" },
+          { q:"We ___ soccer yesterday.", jp:"わたしたちは 昨日 サッカーを しました。", c:["played","play","plays","playing"], a:0, w:"yesterday なので過去形 played です。" },
+          { q:"Did you ___ the movie?", jp:"その映画を 見ましたか？", c:["saw","see","seen","sees"], a:1, w:"Did のあとは原形 see にもどします。" }
+        ]},
+      { id:"g4-future", t:"未来（will・be going to）",
+        slides:[
+          { h:"will は「〜するつもり・〜だろう」", b:["形は <b>will ＋ 動詞の原形</b>。主語が かわっても will は 同じです。","その場で 決めた ことや、予想に 使います。"], ex:["I will help you.","わたしが 手伝います。"] },
+          { h:"be going to は「〜する予定」", b:["形は <b>be動詞 ＋ going to ＋ 動詞の原形</b>。","もう 決まっている 予定・計画に 使います。"], ex:["She is going to be a doctor.","彼女は 医者に なる予定です。"] },
+          { h:"疑問文の 作り方", b:["will の文 → Will you …? のように will を 前へ。","be going to の文 → be動詞を 前へ：Are you going to …?"], ex:["Will it rain tomorrow?","明日 雨が 降るでしょうか？"] }
+        ],
+        quiz:[
+          { q:"It will ___ tomorrow.", jp:"明日は 雨が 降るでしょう。", c:["rains","rained","rain","raining"], a:2, w:"will のあとは原形 rain です。" },
+          { q:"I will ___ you with your homework.", jp:"宿題を 手伝います。", c:["help","helps","helped","helping"], a:0, w:"will のあとは原形 help です。" },
+          { q:"She is going to ___ a doctor.", jp:"彼女は 医者に なる予定です。", c:["is","be","am","being"], a:1, w:"going to のあとは原形 be です。" },
+          { q:"We are going to ___ soccer this Sunday.", jp:"今週の日曜 サッカーをする予定です。", c:["plays","played","play","playing"], a:2, w:"going to のあとは原形 play です。" },
+          { q:"Will you come to my party? — Yes, I ___.", jp:"パーティーに 来ますか？ — はい、行きます。", c:["do","am","will","can"], a:2, w:"Will で聞かれたら will で答えます。" }
+        ]},
+      { id:"g4-comp", t:"比較（〜er・the 〜est）",
+        slides:[
+          { h:"「〜より …」は 比較級 ＋ than", b:["短い 形容詞には <b>er</b> を つけます：big → bigger、fast → faster。","big は g を 重ねて bigger、happy は y を i に かえて happier です。"], ex:["This box is bigger than that one.","この箱は あの箱より 大きいです。"] },
+          { h:"「いちばん …」は the ＋ 最上級", b:["短い 形容詞には <b>est</b> を つけて、前に <b>the</b> を つけます：tall → the tallest。","長い 形容詞は more / the most を 前に：more interesting、the most interesting。"], ex:["He is the tallest in his class.","彼は クラスで いちばん 背が 高いです。"] },
+          { h:"不規則な 比較変化", b:["good → <b>better</b> → <b>the best</b>","bad → worse → the worst","many・much → more → the most は よく出ます。"], ex:["This is the best book.","これが いちばん いい本です。"] }
+        ],
+        quiz:[
+          { q:"This bag is ___ than that one.", jp:"このバッグは あのバッグより 大きいです。", c:["big","bigger","biggest","more big"], a:1, w:"than があるので比較級 bigger です。" },
+          { q:"He is the ___ student in his class.", jp:"彼は クラスで いちばん 背が 高いです。", c:["tall","taller","tallest","most tall"], a:2, w:"「いちばん」は the ＋ tallest です。" },
+          { q:"Math is ___ interesting than science for me.", jp:"わたしには 数学のほうが 理科より おもしろいです。", c:["more","most","much","very"], a:0, w:"長い形容詞の比較級は more ＋ 形容詞です。" },
+          { q:"This is the ___ day of my life!", jp:"人生で いちばん いい日です！", c:["good","better","best","well"], a:2, w:"good の最上級は best。the best です。" },
+          { q:"She runs ___ than me.", jp:"彼女は わたしより 速く 走ります。", c:["fast","faster","fastest","fastly"], a:1, w:"than があるので比較級 faster です。" }
+        ]},
+      { id:"g4-inf", t:"不定詞（to ＋ 動詞）",
+        slides:[
+          { h:"to ＋ 原形 の 3つの 働き", b:["①「〜するために」（目的）","②「〜すること」（名詞の働き）","③「〜すべき・〜する」（形容詞の働き：名詞の あとに つく）"], ex:["I went there to see him.","わたしは 彼に 会うために そこへ 行きました。"] },
+          { h:"want to・like to・have to", b:["want to 〜「〜したい」、like to 〜「〜するのが好き」など、よく出る 組み合わせが あります。","to のあとは 必ず <b>原形</b> です。"], ex:["I want to be a singer.","わたしは 歌手に なりたいです。"] },
+          { h:"名詞 ＋ to の 形", b:["something to drink（飲むもの）のように、名詞の あとに ついて 説明します。","I have a lot of homework to do.（する宿題が たくさんある）"], ex:["I have no time to play.","わたしには 遊ぶ 時間が ありません。"] }
+        ],
+        quiz:[
+          { q:"I want ___ a doctor in the future.", jp:"将来 医者に なりたいです。", c:["be","to be","being","am"], a:1, w:"want to ＋ 原形で to be です。" },
+          { q:"He went to the store ___ some milk.", jp:"彼は 牛乳を 買うために 店へ 行きました。", c:["buy","buys","to buy","buying"], a:2, w:"「〜するために」は to ＋ 原形 to buy です。" },
+          { q:"She has a lot of homework ___ today.", jp:"彼女には 今日する 宿題が たくさん あります。", c:["do","to do","doing","does"], a:1, w:"名詞 homework を説明する to do です。" },
+          { q:"I came here ___ you.", jp:"あなたに 会うために ここへ 来ました。", c:["see","sees","to see","seeing"], a:2, w:"目的を表す to see です。" },
+          { q:"It's time ___ to bed.", jp:"寝る 時間です。", c:["go","goes","to go","going"], a:2, w:"It's time to ＋ 原形 の形です。" }
+        ]},
+      { id:"g4-gerund", t:"動名詞（〜すること）",
+        slides:[
+          { h:"ing形が 名詞に なる", b:["動詞の ing形が「〜すること」という 名詞の 働きを することが あります。これが 動名詞です。","文の はじめ（主語）にも なります。"], ex:["Swimming is fun.","泳ぐことは 楽しいです。"] },
+          { h:"enjoy・finish の あとは ing", b:["enjoy（楽しむ）、finish（終える）、stop（やめる）の あとは 動名詞が 来ます。","enjoy to 〜 とは 言いません。"], ex:["I enjoy playing soccer.","わたしは サッカーをするのが 楽しいです。"] },
+          { h:"前置詞の あとも ing", b:["for・before・after・without など 前置詞の あとの 動詞は ing形に なります。","Thank you for helping me.（手伝ってくれて ありがとう）"], ex:["He left without saying goodbye.","彼は さよならも 言わずに 出て行きました。"] }
+        ],
+        quiz:[
+          { q:"I enjoy ___ soccer with my friends.", jp:"友だちと サッカーをするのが 楽しいです。", c:["play","plays","playing","to play"], a:2, w:"enjoy のあとは動名詞 playing です。" },
+          { q:"She finished ___ her homework.", jp:"彼女は 宿題を し終えました。", c:["do","does","doing","to do"], a:2, w:"finish のあとは動名詞 doing です。" },
+          { q:"___ in the sea is fun.", jp:"海で 泳ぐことは 楽しいです。", c:["Swim","Swims","Swimming","To swims"], a:2, w:"文の主語になる動名詞 Swimming です。" },
+          { q:"Thank you for ___ me.", jp:"手伝ってくれて ありがとう。", c:["help","helps","helping","to help"], a:2, w:"前置詞 for のあとは動名詞 helping です。" },
+          { q:"He is good at ___ pictures.", jp:"彼は 絵を かくのが 上手です。", c:["draw","draws","drawing","drew"], a:2, w:"前置詞 at のあとは動名詞 drawing です。" }
+        ]},
+      { id:"g4-aux", t:"must・have to・should",
+        slides:[
+          { h:"must は「〜しなければならない」", b:["形は <b>must ＋ 動詞の原形</b>。強い 義務を 表します。","否定の must not（mustn't）は「〜しては いけない」という 禁止です。"], ex:["You must be quiet.","静かに しなければ なりません。"] },
+          { h:"have to も「〜しなければならない」", b:["意味は must と ほぼ 同じ。主語で 形が かわります：I have to / he has to。","否定の don't have to は「〜しなくて よい」で、mustn't と 意味が ちがいます。"], ex:["I have to go now.","わたしは もう 行かなければ なりません。"] },
+          { h:"should は「〜すべき・〜したほうがいい」", b:["形は <b>should ＋ 動詞の原形</b>。アドバイスに 使います。","must より やわらかい 言い方です。"], ex:["You should go to bed early.","早く 寝たほうが いいですよ。"] }
+        ],
+        quiz:[
+          { q:"You must ___ quiet in the library.", jp:"図書館では 静かに しなければ なりません。", c:["is","be","are","being"], a:1, w:"must のあとは原形 be です。" },
+          { q:"I have to ___ home now.", jp:"わたしは もう 家に 帰らなければ なりません。", c:["goes","went","go","going"], a:2, w:"have to のあとは原形 go です。" },
+          { q:"You should ___ to bed early.", jp:"早く 寝たほうが いいですよ。", c:["goes","go","going","went"], a:1, w:"should のあとは原形 go です。" },
+          { q:"He must ___ his homework first.", jp:"彼は まず 宿題を しなければ なりません。", c:["does","doing","do","did"], a:2, w:"must のあとは原形 do です。" },
+          { q:"You mustn't ___ in this room.", jp:"この部屋では 走っては いけません。", c:["runs","running","ran","run"], a:3, w:"mustn't のあとは原形 run です。" }
+        ]}
+    ],
+    g3: [
+      { id:"g3-passive", t:"受動態（〜される）",
+        slides:[
+          { h:"受動態は「〜される・〜された」", b:["形は <b>be動詞 ＋ 過去分詞</b> です。","する人より、される もの・ことに スポットを 当てます。"], ex:["This temple was built in 1600.","この寺は 1600年に 建てられました。"] },
+          { h:"過去分詞を 覚えよう", b:["build → built、speak → spoken、break → broken、write → written、make → made。","過去形と 同じものと、ちがうものが あります。"], ex:["English is spoken in Canada.","英語は カナダで 話されています。"] },
+          { h:"「〜によって」は by", b:["した人を 言いたいときは <b>by ＋ 人</b> を あとに つけます。","言わなくても わかるときは by 以下を 省略します。"], ex:["The window was broken by Tom.","その窓は トムに 割られました。"] }
+        ],
+        quiz:[
+          { q:"This temple was ___ about 400 years ago.", jp:"この寺は 約400年前に 建てられました。", c:["build","built","building","builds"], a:1, w:"受動態は be動詞 ＋ 過去分詞 built です。" },
+          { q:"English is ___ in many countries.", jp:"英語は 多くの国で 話されています。", c:["speak","spoke","spoken","speaking"], a:2, w:"speak の過去分詞は spoken です。" },
+          { q:"The window was ___ by the ball.", jp:"その窓は ボールで 割られました。", c:["break","broke","broken","breaking"], a:2, w:"break の過去分詞は broken です。" },
+          { q:"This song is ___ by many people.", jp:"この歌は 多くの人に 歌われています。", c:["sing","sang","sung","singing"], a:2, w:"sing の過去分詞は sung です。" },
+          { q:"Rice is ___ in Japan.", jp:"米は 日本で 作られています（育てられています）。", c:["grow","grew","grown","growing"], a:2, w:"grow の過去分詞は grown です。" }
+        ]},
+      { id:"g3-presperf", t:"現在完了（have ＋ 過去分詞）",
+        slides:[
+          { h:"現在完了は 過去と 今を つなぐ", b:["形は <b>have・has ＋ 過去分詞</b>。","過去の ことが 今に つながっている ときに 使います。大きく 3つの 意味が あります。"], ex:["I have been to Okinawa.","わたしは 沖縄に 行ったことが あります。"] },
+          { h:"3つの 意味", b:["① 経験「〜したことがある」：ever・never・before と","② 完了「〜してしまった・〜したばかり」：just・already・yet と","③ 継続「（ずっと）〜している」：since・for と"], ex:["She has just finished lunch.","彼女は ちょうど 昼食を 終えたところです。"] },
+          { h:"since と for の 使い分け", b:["since ＋ 始まった 時点：since 2010、since yesterday","for ＋ 期間の 長さ：for five years、for two weeks"], ex:["He has lived here since 2010.","彼は 2010年から ここに 住んでいます。"] }
+        ],
+        quiz:[
+          { q:"I have ___ to Okinawa twice.", jp:"わたしは 沖縄に 2回 行ったことが あります。", c:["go","went","been","gone"], a:2, w:"「行ったことがある」は have been to です。" },
+          { q:"She has just ___ her lunch.", jp:"彼女は ちょうど 昼食を 終えたところです。", c:["finish","finished","finishing","finishes"], a:1, w:"has のあとは過去分詞 finished です。" },
+          { q:"Have you ever ___ sushi?", jp:"寿司を 食べたことが ありますか？", c:["eat","ate","eaten","eating"], a:2, w:"eat の過去分詞は eaten です。" },
+          { q:"He has lived in Osaka ___ 2010.", jp:"彼は 2010年から 大阪に 住んでいます。", c:["for","since","from","at"], a:1, w:"始まった時点には since を使います。" },
+          { q:"We have known him ___ five years.", jp:"わたしたちは 彼を 5年間 知っています。", c:["since","for","from","during"], a:1, w:"期間の長さには for を使います。" }
+        ]},
+      { id:"g3-rel", t:"関係代名詞（who・which・that）",
+        slides:[
+          { h:"関係代名詞は 説明を つなぐ", b:["名詞の あとに 文を つけて、くわしく 説明する 働きです。","人を 説明するときは <b>who</b>、ものを 説明するときは <b>which</b>、どちらにも 使える <b>that</b> が あります。"], ex:["The boy who is running is Ken.","走っている 男の子は ケンです。"] },
+          { h:"主語に なる 関係代名詞", b:["関係代名詞の あとの 文では、関係代名詞が 主語の 働きを します。","I know a girl who can sing well.（上手に歌える 女の子）"], ex:["The man who is talking is my father.","話している 男の人は わたしの 父です。"] },
+          { h:"目的語に なる 関係代名詞", b:["「わたしが 読んだ 本」のように、関係代名詞が 目的語の 働きを する ことも あります。","この場合は 関係代名詞を 省略できる ことも あります。"], ex:["The book which I read was interesting.","わたしが 読んだ 本は おもしろかったです。"] }
+        ],
+        quiz:[
+          { q:"The boy ___ is running is Ken.", jp:"走っている 男の子は ケンです。", c:["which","who","whose","what"], a:1, w:"人を説明するので who です。" },
+          { q:"The book ___ I read yesterday was fun.", jp:"わたしが 昨日読んだ 本は おもしろかったです。", c:["who","which","what","whom"], a:1, w:"ものを説明するので which（that でも可）です。" },
+          { q:"I know a girl ___ can play the violin.", jp:"バイオリンを ひける 女の子を 知っています。", c:["which","who","what","whose"], a:1, w:"人を説明し、主語になるので who です。" },
+          { q:"This is the dog ___ I saw yesterday.", jp:"これは わたしが 昨日見た 犬です。", c:["who","that","what","whose"], a:1, w:"ものを説明する that です。" },
+          { q:"The man ___ is standing there is my uncle.", jp:"そこに 立っている 男の人は わたしの おじです。", c:["which","who","what","whose"], a:1, w:"人を説明するので who です。" }
+        ]},
+      { id:"g3-participle", t:"分詞（〜している・〜された）",
+        slides:[
+          { h:"現在分詞は「〜している」", b:["動詞の ing形（現在分詞）が 名詞を 説明します。","the sleeping baby（眠っている 赤ちゃん）、a singing bird（歌っている 鳥）"], ex:["Look at the sleeping baby.","眠っている 赤ちゃんを 見て。"] },
+          { h:"過去分詞は「〜された」", b:["過去分詞が 名詞を 説明すると「〜された …」という 意味に なります。","a broken window（割られた 窓）、a letter written in English（英語で 書かれた 手紙）"], ex:["This is a letter written in English.","これは 英語で 書かれた 手紙です。"] },
+          { h:"長い 説明は 名詞の あとへ", b:["分詞 ＋ ことばが 続く ときは、名詞の あとに 置きます。","the man standing over there（あそこに 立っている 男の人）"], ex:["The girl playing the piano is my sister.","ピアノを ひいている 女の子は わたしの 姉です。"] }
+        ],
+        quiz:[
+          { q:"Look at the ___ baby.", jp:"眠っている 赤ちゃんを 見て。", c:["sleep","sleeping","slept","sleeps"], a:1, w:"「眠っている」は現在分詞 sleeping です。" },
+          { q:"I saw a ___ bird in the tree.", jp:"木の上で 歌っている 鳥を 見ました。", c:["sing","sang","singing","sung"], a:2, w:"「歌っている」は現在分詞 singing です。" },
+          { q:"This is a letter ___ in English.", jp:"これは 英語で 書かれた 手紙です。", c:["write","wrote","writing","written"], a:3, w:"「書かれた」は過去分詞 written です。" },
+          { q:"The man ___ over there is my uncle.", jp:"あそこに 立っている 男の人は わたしのおじです。", c:["stand","standing","stood","stands"], a:1, w:"「立っている」は現在分詞 standing です。" },
+          { q:"She opened the ___ window.", jp:"彼女は 割れた 窓を 開けました。", c:["break","broke","broken","breaking"], a:2, w:"「割れた（割られた）」は過去分詞 broken です。" }
+        ]},
+      { id:"g3-too", t:"too...to・enough to など",
+        slides:[
+          { h:"too ... to 〜「…すぎて 〜できない」", b:["形は <b>too ＋ 形容詞・副詞 ＋ to ＋ 原形</b>。","否定の 意味が ふくまれているのが ポイントです。"], ex:["He is too young to drive.","彼は 若すぎて 運転できません。"] },
+          { h:"enough to 〜「〜できるほど …」", b:["形は <b>形容詞・副詞 ＋ enough ＋ to ＋ 原形</b>。","enough は 形容詞の <b>あと</b> に 置くのが ポイントです。"], ex:["She is old enough to go alone.","彼女は 一人で 行けるほど 十分に 大きいです。"] },
+          { h:"It is ... to 〜「〜することは …だ」", b:["It is important to study hard. のように、to 以下の 内容を It で 受けます。","人の 性格を 言うときは It is kind of you to 〜 の 形も あります。"], ex:["It is important to study hard.","一生懸命 勉強することは 大切です。"] }
+        ],
+        quiz:[
+          { q:"He is too young ___ drive a car.", jp:"彼は 若すぎて 車を 運転できません。", c:["for","to","of","at"], a:1, w:"too ... to 〜 の形です。" },
+          { q:"She is tall enough ___ the ball.", jp:"彼女は ボールに 届くほど 背が 高いです。", c:["reach","reaches","to reach","reaching"], a:2, w:"enough to ＋ 原形で to reach です。" },
+          { q:"It is important ___ English every day.", jp:"毎日 英語を 勉強することは 大切です。", c:["study","studies","to study","studying"], a:2, w:"It is ... to 〜 で to study です。" },
+          { q:"I am happy ___ you again.", jp:"あなたに また 会えて うれしいです。", c:["see","sees","to see","seeing"], a:2, w:"感情の理由を表す to see です。" },
+          { q:"The question was too difficult ___ answer.", jp:"その問題は 難しすぎて 答えられませんでした。", c:["for","to","of","in"], a:1, w:"too ... to 〜「…すぎて 〜できない」です。" }
+        ]},
+      { id:"g3-indirect", t:"間接疑問文",
+        slides:[
+          { h:"疑問文が 文の 中に 入る", b:["I know ＋ 疑問文 のように、疑問文が 大きな 文の 一部に なる ことが あります。","このとき、中の 疑問文は <b>ふつうの 文の 順番</b>（主語 ＋ 動詞）に もどります。"], ex:["I know where he lives.","わたしは 彼が どこに 住んでいるか 知っています。"] },
+          { h:"語順に 注意！", b:["Where does he live? → I know where he <b>lives</b>.","does は 消えて、動詞に s が もどります。ここが 一番の ポイントです。"], ex:["Do you know what this word means?","この単語が どういう意味か 知っていますか？"] },
+          { h:"yes・no で 答える 疑問は if", b:["「〜かどうか」は <b>if</b>（または whether）で つなぎます。","She asked if I was busy.（彼女は わたしが 忙しいか どうか 聞きました）"], ex:["Tell me where the station is.","駅が どこに あるか 教えてください。"] }
+        ],
+        quiz:[
+          { q:"I know ___ he lives.", jp:"彼が どこに 住んでいるか 知っています。", c:["where","what place","which","how"], a:0, w:"「どこに」は where。あとはふつうの語順です。" },
+          { q:"Do you know ___ this word means?", jp:"この単語の 意味が わかりますか？", c:["what","how","which","who"], a:0, w:"「何を意味するか」は what ... means です。" },
+          { q:"Tell me ___ the station is.", jp:"駅が どこか 教えてください。", c:["where","what","which","how"], a:0, w:"場所を聞くので where the station is です。" },
+          { q:"I don't know ___ to do.", jp:"何を したらいいか わかりません。", c:["what","how","which","where"], a:0, w:"what to do「何をするべきか」の形です。" },
+          { q:"She asked ___ I was busy then.", jp:"彼女は わたしが そのとき 忙しいか 聞きました。", c:["what","if","where","how"], a:1, w:"「〜かどうか」は if でつなぎます。" }
+        ]}
+    ],
+    g2: [
+      { id:"g2-ppc", t:"現在完了進行形",
+        slides:[
+          { h:"「ずっと 〜し続けている」", b:["形は <b>have・has been ＋ ing形</b> です。","過去から 今まで 動作が 続いている ことを 強調します。"], ex:["It has been raining since morning.","朝から 雨が 降り続けています。"] },
+          { h:"現在完了（継続）との ちがい", b:["状態の 動詞（know・live など）は 現在完了、動きの ある 動詞は 現在完了進行形が 自然です。","「どのくらい？」は How long have you been ...ing? と 聞きます。"], ex:["I have been studying for two hours.","わたしは 2時間 勉強し続けています。"] },
+          { h:"since・for と いっしょに", b:["始点には since、期間には for を 使うのは 現在完了と 同じです。","今も 続いている 感じが ポイントです。"], ex:["She has been watching TV all day.","彼女は 一日中 テレビを 見続けています。"] }
+        ],
+        quiz:[
+          { q:"It has been ___ since morning.", jp:"朝から 雨が 降り続けています。", c:["rain","rained","raining","rains"], a:2, w:"has been のあとは ing形 raining です。" },
+          { q:"I have been ___ English for two hours.", jp:"2時間 英語を 勉強し続けています。", c:["study","studied","studying","studies"], a:2, w:"have been ＋ ing形で studying です。" },
+          { q:"She has been ___ TV all day.", jp:"彼女は 一日中 テレビを 見続けています。", c:["watch","watched","watching","watches"], a:2, w:"has been watching の形です。" },
+          { q:"How long have you been ___ Japanese?", jp:"どのくらい 日本語を 学び続けていますか？", c:["learn","learned","learning","learns"], a:2, w:"have you been のあとは learning です。" },
+          { q:"They have been ___ soccer since 3 o'clock.", jp:"3時から サッカーを し続けています。", c:["play","played","playing","plays"], a:2, w:"have been playing の形です。" }
+        ]},
+      { id:"g2-subjunctive", t:"仮定法（もし〜なら）",
+        slides:[
+          { h:"仮定法は「今と ちがう もしも」の 話", b:["形は <b>If ＋ 主語 ＋ 動詞の過去形, 主語 ＋ would ＋ 原形</b>。","今の 事実とは 反対の ことを 想像します。"], ex:["If I were a bird, I would fly.","もし わたしが 鳥なら、飛ぶのに。"] },
+          { h:"be動詞は were を 使う", b:["仮定法では、主語が I・he・she でも be動詞は <b>were</b> を 使うのが ルールです。","If I were you（もし わたしが あなたなら）は 決まり文句です。"], ex:["If I were you, I would study harder.","もし わたしが あなたなら、もっと 勉強するでしょう。"] },
+          { h:"I wish ＋ 仮定法", b:["「〜だったらいいのに」は <b>I wish ＋ 主語 ＋ 過去形</b>。","「〜できたらいいのに」は I wish I could 〜 と 言います。"], ex:["I wish I could speak English well.","英語が 上手に 話せたら いいのに。"] }
+        ],
+        quiz:[
+          { q:"If I ___ a bird, I would fly to you.", jp:"もし鳥なら、あなたのところへ 飛んでいくのに。", c:["am","is","were","be"], a:2, w:"仮定法では be動詞は were を使います。" },
+          { q:"I wish I ___ rich.", jp:"お金持ちだったら いいのに。", c:["am","was","were","be"], a:2, w:"I wish のあとの仮定法では were です。" },
+          { q:"If he were here, he ___ help us.", jp:"彼が ここにいれば、助けてくれるのに。", c:["will","would","can","shall"], a:1, w:"仮定法の文では would ＋ 原形です。" },
+          { q:"If I had a lot of money, I ___ buy the house.", jp:"お金が たくさんあれば、その家を 買うのに。", c:["will","would","am","shall"], a:1, w:"If の文が過去形（had）なので would を使います。" },
+          { q:"I wish I ___ play the piano.", jp:"ピアノが ひけたら いいのに。", c:["can","could","will","may"], a:1, w:"「〜できたら」は I wish I could 〜 です。" }
+        ]},
+      { id:"g2-reladv", t:"関係副詞（where・when・why）",
+        slides:[
+          { h:"関係副詞は 場所・時・理由を つなぐ", b:["場所を 説明するときは <b>where</b>、時を 説明するときは <b>when</b>、理由は <b>why</b> を 使います。","関係代名詞（which など）の かわりに 使えます。"], ex:["This is the town where I was born.","ここは わたしが 生まれた 町です。"] },
+          { h:"where の あとの 文の 形", b:["where のあとは、場所を 表す ことばが 抜けた 文が 来ます。","the house where he lives（彼が 住んでいる 家）"], ex:["I remember the day when we first met.","わたしは わたしたちが 初めて 会った日を 覚えています。"] },
+          { h:"why は the reason と セット", b:["Tell me the reason why you were late.（遅れた 理由を 教えて）のように、reason と いっしょに よく出ます。"], ex:["That is the reason why I was absent.","それが わたしが 休んだ 理由です。"] }
+        ],
+        quiz:[
+          { q:"This is the town ___ I was born.", jp:"ここは わたしが 生まれた 町です。", c:["which","where","who","what"], a:1, w:"場所を説明するので関係副詞 where です。" },
+          { q:"I remember the day ___ we first met.", jp:"初めて 会った日を 覚えています。", c:["where","when","which","who"], a:1, w:"時を説明するので when です。" },
+          { q:"Tell me the reason ___ you are late.", jp:"遅れた 理由を 教えてください。", c:["where","when","why","which"], a:2, w:"理由を説明するので why です。" },
+          { q:"The house ___ he lives is very big.", jp:"彼が 住んでいる 家は とても 大きいです。", c:["where","who","which","what"], a:0, w:"場所を説明する where です。" },
+          { q:"2010 is the year ___ I was born.", jp:"2010年は わたしが 生まれた 年です。", c:["where","when","why","who"], a:1, w:"時を説明するので when です。" }
+        ]},
+      { id:"g2-partclause", t:"分詞構文",
+        slides:[
+          { h:"分詞構文は 文を 短くする 技", b:["2つの 文を 1つに まとめるとき、接続詞と 主語を 省いて 動詞を ing形に します。","Walking in the park, I saw a cat.（公園を 歩いていると、猫を 見ました）"], ex:["Watching TV, I fell asleep.","テレビを 見ていて、寝てしまいました。"] },
+          { h:"意味は 文の 流れで 決まる", b:["「〜しながら」「〜するとき」「〜なので」など、読み手が 流れから 判断します。","分詞の 主語は、文の 主語と 同じでなければ なりません。"], ex:["Hearing the news, she cried.","その知らせを 聞いて、彼女は 泣きました。"] },
+          { h:"過去分詞で 始まる 形も ある", b:["「〜されて」と 受身の 意味では 過去分詞で 始めます。","Written in English, the letter surprised me.（英語で 書かれていたので、その手紙に 驚きました）"], ex:["Feeling tired, he went to bed early.","疲れていたので、彼は 早く 寝ました。"] }
+        ],
+        quiz:[
+          { q:"___ TV, I fell asleep.", jp:"テレビを 見ていて、寝てしまいました。", c:["Watching","Watched","Watch","To watch"], a:0, w:"分詞構文は ing形 Watching で始めます。" },
+          { q:"___ in English, the letter surprised me.", jp:"英語で 書かれていたので、その手紙に驚きました。", c:["Writing","Written","Write","Wrote"], a:1, w:"受身の意味なので過去分詞 Written です。" },
+          { q:"___ the news, she cried.", jp:"その知らせを 聞いて、彼女は 泣きました。", c:["Hearing","Heard","Hear","To hearing"], a:0, w:"分詞構文は Hearing です。" },
+          { q:"___ tired, he went to bed early.", jp:"疲れていたので、彼は 早く 寝ました。", c:["Feel","Feeling","Felt","To felt"], a:1, w:"分詞構文は Feeling です。" },
+          { q:"___ his homework, he went out to play.", jp:"宿題を 終えて、彼は 遊びに 出かけました。", c:["Finish","Finishing","Finished to","To finishes"], a:1, w:"分詞構文は Finishing です。" }
+        ]},
+      { id:"g2-causative", t:"使役動詞（make・let・have）",
+        slides:[
+          { h:"「（人に）〜させる」", b:["形は <b>make・let・have ＋ 人 ＋ 動詞の原形</b> です。","原形が 来るのが ポイント。三単現の s も ing も つきません。"], ex:["My mother made me clean my room.","母に 部屋を 掃除させられました。"] },
+          { h:"3つの ちがい", b:["make：無理に させる（強制）","let：させて あげる（許可）","have：して もらう・させる（依頼に近い）"], ex:["The teacher let us go home early.","先生は わたしたちを 早く 帰らせてくれました。"] },
+          { h:"感情を 表す make", b:["The movie made her cry.（その映画は 彼女を 泣かせました）のように、「〜させる」を 広く 使えます。","make ＋ 人 ＋ 形容詞（happy など）の 形も あります。"], ex:["The news made me happy.","その知らせは わたしを うれしくさせました。"] }
+        ],
+        quiz:[
+          { q:"My mother made me ___ my room.", jp:"母に 部屋を 掃除させられました。", c:["clean","cleans","cleaned","cleaning"], a:0, w:"make ＋ 人 ＋ 原形で clean です。" },
+          { q:"The teacher let us ___ home early.", jp:"先生は わたしたちを 早く 帰らせてくれました。", c:["goes","go","went","going"], a:1, w:"let ＋ 人 ＋ 原形で go です。" },
+          { q:"I had him ___ my bike.", jp:"彼に 自転車を 直してもらいました。", c:["fix","fixes","fixed","fixing"], a:0, w:"have ＋ 人 ＋ 原形で fix です。" },
+          { q:"The sad movie made her ___.", jp:"その悲しい映画は 彼女を 泣かせました。", c:["cries","cried","cry","crying"], a:2, w:"make ＋ 人 ＋ 原形で cry です。" },
+          { q:"Please let me ___ the answer.", jp:"答えを 教えて（知らせて）ください。", c:["knows","knew","know","knowing"], a:2, w:"let me know は決まり文句。原形 know です。" }
+        ]},
+      { id:"g2-modalperf", t:"助動詞 ＋ have ＋ 過去分詞",
+        slides:[
+          { h:"過去の ことを 推量・後悔する 形", b:["形は <b>助動詞 ＋ have ＋ 過去分詞</b>。今から 過去を ふり返って 言います。","have の あとは 過去分詞です。of とは 書きません。"], ex:["He must have heard the news.","彼は その知らせを 聞いたに ちがいありません。"] },
+          { h:"must have・can't have", b:["must have done「〜したに ちがいない」（強い 肯定の 推量）","can't have done「〜したはずが ない」（強い 否定の 推量）"], ex:["She can't have done such a thing.","彼女が そんなことを したはずが ありません。"] },
+          { h:"should have は 後悔", b:["should have done「〜すれば よかった（のに しなかった）」","You should have told me.（教えてくれれば よかったのに）"], ex:["I should have studied more.","もっと 勉強すれば よかった。"] }
+        ],
+        quiz:[
+          { q:"He must have ___ the news.", jp:"彼は その知らせを 聞いたに ちがいありません。", c:["hear","heard","hearing","hears"], a:1, w:"must have のあとは過去分詞 heard です。" },
+          { q:"She can't have ___ such a thing.", jp:"彼女が そんなことを したはずが ありません。", c:["do","did","done","doing"], a:2, w:"can't have のあとは過去分詞 done です。" },
+          { q:"You should have ___ me the truth.", jp:"本当のことを 教えてくれれば よかったのに。", c:["tell","told","telling","tells"], a:1, w:"should have のあとは過去分詞 told です。" },
+          { q:"I may have ___ my key somewhere.", jp:"どこかに 鍵を なくしたかも しれません。", c:["lose","lost","losing","loses"], a:1, w:"may have のあとは過去分詞 lost です。" },
+          { q:"They must have ___ very tired after the long trip.", jp:"長い旅のあとで、彼らは とても 疲れたに ちがいありません。", c:["be","been","being","were"], a:1, w:"must have のあとは過去分詞 been です。" }
+        ]}
+    ]
+    };
+
+    /* ================= キャラクター定義 ================= */
+    /* palettes: [body, sub(belly/inner), accent] × Lv1..10 */
+    var CHARS = [
+      { id:"momi", name:"モミ", sp:"ミントねこ", greet:"きょうも いっしょに がんばろう！",
+        pal:[["#dcf5e6","#ffffff","#8fd0ae"],["#cdf0da","#ffffff","#82c9a2"],["#b9e9cd","#ffffff","#74c296"],["#a3e0bd","#ffffff","#63b989"],["#8cd6ad","#fffbe8","#52b07d"],["#74cc9d","#fffbe8","#43a76f"],["#5cc28e","#fff7d6","#359e62"],["#46b87f","#fff7d6","#2c9457"],["#33ae71","#ffedb0","#ffb703"],["#1fa463","#ffe066","#ffc93f"]] },
+      { id:"lulu", name:"ルル", sp:"さくらうさぎ", greet:"スライドを よんでから もんだいだよ！",
+        pal:[["#ffe3ec","#ffffff","#ffb3c8"],["#ffd9e5","#ffffff","#ffa4bd"],["#ffccdb","#ffffff","#ff95b0"],["#ffbdd2","#ffffff","#ff85a3"],["#ffaac6","#fffbe8","#ff7596"],["#ff97ba","#fffbe8","#ff6589"],["#ff84ae","#fff7d6","#f4527c"],["#ff71a2","#fff7d6","#ec4070"],["#ff5f96","#ffedb0","#ffb703"],["#f94f8a","#ffe066","#ffc93f"]] },
+      { id:"haru", name:"ハル", sp:"たいよういぬ", greet:"わん！ れんしゅう あるのみ！",
+        pal:[["#ffedd0","#ffffff","#e8b06a"],["#ffe6bd","#ffffff","#e2a658"],["#ffdfa8","#ffffff","#dd9d47"],["#ffd794","#ffffff","#d69338"],["#ffcf7f","#fffbe8","#cf8a2c"],["#ffc76b","#fffbe8","#c48122"],["#ffbf57","#fff7d6","#b9781b"],["#ffb843","#fff7d6","#ad6f15"],["#ffb02f","#ffedb0","#ff8f1f"],["#ffa51f","#ffe066","#ffc93f"]] },
+      { id:"sora", name:"ソラ", sp:"そらペンギン", greet:"ゆっくりでも まいにち つづけよう。",
+        pal:[["#d6ecfa","#ffffff","#7fb8dd"],["#c6e4f8","#ffffff","#6fade0"],["#b3dbf6","#ffffff","#5da1dc"],["#9fd1f3","#ffffff","#4c94d8"],["#8ac6f0","#fffbe8","#3d87d2"],["#74bbed","#fffbe8","#317ac6"],["#5fb0e9","#fff7d6","#2a6db9"],["#4aa5e6","#fff7d6","#2561ac"],["#359ae2","#ffedb0","#ffb703"],["#1f8fdd","#ffe066","#ffc93f"]] },
+      { id:"pan", name:"パン", sp:"たけパンダ", greet:"たけのこ パワーで すすもう！",
+        pal:[["#ffffff","#eef7ee","#565661"],["#ffffff","#e9f4e6","#5d5a4e"],["#ffffff","#e3f1de","#6b5a4a"],["#fefef8","#ddedd6","#7a5c48"],["#fefef8","#d6e9ce","#8a5a44"],["#fefef8","#cfe5c6","#9c5a40"],["#fffdf2","#c7e0bd","#8a4fb0"],["#fffdf2","#bcdab3","#6d5bd0"],["#fffbe8","#b2d4a9","#4a6fd4"],["#fff7d6","#a8ce9f","#ffb703"]] },
+      { id:"ryua", name:"リュア", sp:"ほしドラゴン", greet:"ぼくの ほしの ちからを あげる！",
+        pal:[["#eadffc","#fff8e7","#b39ddb"],["#e0cff9","#fff8e7","#a583d8"],["#d5bdf6","#fff8e7","#9769d3"],["#cbaaf2","#fff8e7","#8a52cc"],["#c098ef","#fffbe8","#7d40c4"],["#b487ec","#fffbe8","#7033b8"],["#a876e9","#fff7d6","#6329ab"],["#9c65e6","#fff7d6","#56229e"],["#9054e3","#ffedb0","#ffb703"],["#8443e0","#ffe066","#ffc93f"]] }
+    ];
+    var RANKS = ["みならい","げんきっこ","スマイル","スター","ヒーロー","つばさ","ジュエル","オーラ","エンジェル","レジェンド"];
+    var XP_NEED = [0,30,70,120,180,250,330,420,520,650]; /* Lv1..10 の累計XP */
+
+    function levelOf(xp){
+      var lv = 1;
+      for (var i=0;i<XP_NEED.length;i++){ if (xp >= XP_NEED[i]) lv = i+1; }
+      return lv;
+    }
+    function starPath(cx, cy, r, fill){
+      var pts = [];
+      for (var i=0;i<10;i++){
+        var ang = -Math.PI/2 + i*Math.PI/5;
+        var rad = (i%2===0)? r : r*0.45;
+        pts.push((cx+rad*Math.cos(ang)).toFixed(1)+","+(cy+rad*Math.sin(ang)).toFixed(1));
+      }
+      return '<polygon points="'+pts.join(" ")+'" fill="'+fill+'"/>';
+    }
+    function heartPath(cx, cy, s, fill){
+      return '<path d="M '+cx+' '+(cy+s*0.9)+' C '+(cx-s*1.3)+' '+(cy-s*0.1)+', '+(cx-s*0.7)+' '+(cy-s*1.1)+', '+cx+' '+(cy-s*0.35)+' C '+(cx+s*0.7)+' '+(cy-s*1.1)+', '+(cx+s*1.3)+' '+(cy-s*0.1)+', '+cx+' '+(cy+s*0.9)+' Z" fill="'+fill+'"/>';
+    }
+    function bowSVG(cx, cy, color, s){
+      s = s||1;
+      return '<g transform="translate('+cx+','+cy+') scale('+s+')">'
+        + '<path d="M0,0 L-16,-9 L-16,9 Z" fill="'+color+'"/>'
+        + '<path d="M0,0 L16,-9 L16,9 Z" fill="'+color+'"/>'
+        + '<circle r="5" fill="'+color+'" stroke="rgba(0,0,0,.12)"/></g>';
+    }
+    function crownSVG(cx, cy, grand){
+      var w = grand? 56:42, h = grand? 30:22;
+      var s = '<g transform="translate('+cx+','+cy+')">'
+        + '<path d="M '+(-w/2)+',0 L '+(-w/2)+','+(-h*0.55)+' L '+(-w/4)+','+(-h*0.2)+' L 0,'+(-h)+' L '+(w/4)+','+(-h*0.2)+' L '+(w/2)+','+(-h*0.55)+' L '+(w/2)+',0 Z" fill="#ffc93f" stroke="#e09c00" stroke-width="2" stroke-linejoin="round"/>';
+      if (grand){
+        s += '<circle cx="'+(-w/4)+'" cy="-4" r="3.4" fill="#ef476f"/><circle cx="0" cy="-5" r="4" fill="#00a896"/><circle cx="'+(w/4)+'" cy="-4" r="3.4" fill="#4aa5e6"/>';
+      } else {
+        s += '<circle cx="0" cy="-4" r="3" fill="#ef476f"/>';
+      }
+      return s + '</g>';
+    }
+    /* ショップアイテムを キャラの上に 描く */
+    function itemOnChar(id, A){
+      switch(id){
+        case "santa":
+          return '<g transform="translate(100,'+(A.hatY-6)+')"><path d="M-26,4 Q-24,-24 6,-26 Q30,-26 26,-2 Q40,-16 44,-4 Q46,4 36,6 Q20,-2 -4,0 Q-18,2 -26,4 Z" fill="#ef476f"/><rect x="-28" y="2" width="58" height="11" rx="5.5" fill="#ffffff"/><circle cx="42" cy="2" r="7" fill="#ffffff"/></g>';
+        case "flower":
+          var f="", cols=["#ff8fab","#ffd93b","#ffffff","#ff8fab","#ffd93b"];
+          for (var i=0;i<5;i++){ var x=76+i*12; f+='<circle cx="'+x+'" cy="'+(A.hatY+2-Math.abs(i-2)*-2)+'" r="6.5" fill="'+cols[i]+'"/><circle cx="'+x+'" cy="'+(A.hatY+2-Math.abs(i-2)*-2)+'" r="2.6" fill="#ffb703"/>'; }
+          return '<g>'+f+'</g>';
+        case "wizard":
+          return '<g transform="translate(100,'+(A.hatY+2)+')"><path d="M-17,0 Q-6,-44 14,-52 Q10,-24 20,0 Z" fill="#5b7fb8"/><ellipse cx="0" cy="2" rx="30" ry="7" fill="#48679a"/>'+starPath(-4,-26,5,"#ffd93b")+starPath(8,-14,4,"#ffd93b")+'</g>';
+        case "gcrown":
+          return crownSVG(100, A.hatY+6, true);
+        case "glasses":
+          return '<g fill="none" stroke="#4a4a55" stroke-width="3.4"><circle cx="79" cy="'+A.eyeY+'" r="12.5"/><circle cx="121" cy="'+A.eyeY+'" r="12.5"/><path d="M91.5,'+A.eyeY+' L108.5,'+A.eyeY+'"/></g>';
+        case "heartglass":
+          return '<g>'+heartPath(79, A.eyeY+2, 11, "#3a3f4a")+heartPath(121, A.eyeY+2, 11, "#3a3f4a")+'<rect x="88" y="'+(A.eyeY-3)+'" width="24" height="4.4" fill="#3a3f4a"/></g>';
+        case "starglass":
+          return '<g>'+starPath(79, A.eyeY, 15, "#ffb703")+starPath(121, A.eyeY, 15, "#ffb703")+'<circle cx="79" cy="'+A.eyeY+'" r="4.6" fill="#26414f"/><circle cx="121" cy="'+A.eyeY+'" r="4.6" fill="#26414f"/></g>';
+        case "ribbon":
+          return bowSVG(100, A.neckY, "#ff5d8f", 1.25);
+        case "scarf":
+          return '<g><path d="M62,'+(A.neckY-8)+' Q100,'+(A.neckY+8)+' 138,'+(A.neckY-8)+' L138,'+(A.neckY+6)+' Q100,'+(A.neckY+22)+' 62,'+(A.neckY+6)+' Z" fill="#e63946"/><rect x="118" y="'+(A.neckY+8)+'" width="14" height="26" rx="5" fill="#e63946"/><rect x="118" y="'+(A.neckY+26)+'" width="14" height="4" fill="#ffd93b"/></g>';
+        default: return "";
+      }
+    }
+    function auraSVG(id, lv){
+      var s = "";
+      if (lv >= 8 || id){
+        s += '<ellipse cx="100" cy="122" rx="86" ry="82" fill="none" stroke="'+(id==="rainbowaura"?"#ff8fab":"#ffd93b")+'" stroke-width="3" stroke-dasharray="7 9" opacity="0.75"/>';
+      }
+      if (id === "heartsaura"){
+        s += heartPath(24,60,8,"#ff8fab")+heartPath(178,52,7,"#ff8fab")+heartPath(30,150,6,"#ffb3c8")+heartPath(172,148,8,"#ffb3c8");
+      } else if (id === "staraura"){
+        s += starPath(26,58,9,"#ffd93b")+starPath(176,50,8,"#ffd93b")+starPath(28,150,7,"#ffe27a")+starPath(174,150,9,"#ffe27a");
+      } else if (id === "rainbowaura"){
+        s += '<path d="M22,128 A82,82 0 0 1 178,128" fill="none" stroke="#ef476f" stroke-width="5" opacity="0.8"/>'
+           + '<path d="M30,128 A74,74 0 0 1 170,128" fill="none" stroke="#ffb703" stroke-width="5" opacity="0.8"/>'
+           + '<path d="M38,128 A66,66 0 0 1 162,128" fill="none" stroke="#2fbf71" stroke-width="5" opacity="0.8"/>'
+           + '<path d="M46,128 A58,58 0 0 1 154,128" fill="none" stroke="#4aa5e6" stroke-width="5" opacity="0.8"/>';
+      }
+      if (lv >= 8){
+        s += starPath(20,96,6,"#ffd93b")+starPath(182,100,5,"#ffd93b");
+      }
+      if (lv >= 10){
+        s += starPath(30,34,8,"#ff8fab")+starPath(170,30,8,"#4aa5e6")+starPath(100,8,7,"#ffd93b");
+      }
+      return s;
+    }
+
+    /* キャラクター本体（種類ごと） */
+    function bodySVG(ch, P, lv){
+      var b=P[0], sub=P[1], ac=P[2], ink="#33333d";
+      var eyes = '<circle cx="80" cy="110" r="5.6" fill="'+ink+'"/><circle cx="120" cy="110" r="5.6" fill="'+ink+'"/>'
+        + '<circle cx="82" cy="108" r="1.9" fill="#fff"/><circle cx="122" cy="108" r="1.9" fill="#fff"/>';
+      if (lv >= 7){
+        eyes = '<circle cx="80" cy="110" r="6.4" fill="'+ink+'"/><circle cx="120" cy="110" r="6.4" fill="'+ink+'"/>'
+          + '<circle cx="82.2" cy="107.6" r="2.4" fill="#fff"/><circle cx="122.2" cy="107.6" r="2.4" fill="#fff"/>'
+          + '<circle cx="78" cy="113" r="1.3" fill="#ffd93b"/><circle cx="118" cy="113" r="1.3" fill="#ffd93b"/>';
+      }
+      var blush = '<ellipse cx="63" cy="122" rx="8" ry="5" fill="#ff9eb5" opacity="0.75"/><ellipse cx="137" cy="122" rx="8" ry="5" fill="#ff9eb5" opacity="0.75"/>';
+      var mouth = '<path d="M94,121 Q100,126 106,121" fill="none" stroke="'+ink+'" stroke-width="2.4" stroke-linecap="round"/>';
+      var belly = '<ellipse cx="100" cy="147" rx="29" ry="23" fill="'+sub+'"/>';
+      switch(ch.id){
+        case "momi": return {
+          A:{hatY:34, eyeY:110, neckY:160},
+          s: '<path d="M148,158 Q188,150 180,112" fill="none" stroke="'+b+'" stroke-width="11" stroke-linecap="round"/>'
+            + '<polygon points="57,64 65,16 95,44" fill="'+b+'"/><polygon points="143,64 135,16 105,44" fill="'+b+'"/>'
+            + '<polygon points="64,54 69,30 86,44" fill="#ffb3c8"/><polygon points="136,54 131,30 114,44" fill="#ffb3c8"/>'
+            + '<ellipse cx="100" cy="118" rx="58" ry="54" fill="'+b+'"/>'
+            + '<path d="M88,72 v8 M100,69 v9 M112,72 v8" stroke="'+ac+'" stroke-width="3.4" stroke-linecap="round"/>'
+            + belly + eyes + blush
+            + '<polygon points="96,118 104,118 100,124" fill="#ff8fab"/>' + mouth
+            + '<g stroke="#9aa3ab" stroke-width="1.7" stroke-linecap="round"><path d="M52,116 L30,112"/><path d="M52,124 L32,126"/><path d="M148,116 L170,112"/><path d="M148,124 L168,126"/></g>'
+        };
+        case "lulu": return {
+          A:{hatY:52, eyeY:112, neckY:162},
+          s: '<ellipse cx="73" cy="34" rx="13" ry="33" fill="'+b+'"/><ellipse cx="127" cy="34" rx="13" ry="33" fill="'+b+'"/>'
+            + '<ellipse cx="73" cy="38" rx="6" ry="21" fill="'+ac+'"/><ellipse cx="127" cy="38" rx="6" ry="21" fill="'+ac+'"/>'
+            + '<circle cx="150" cy="158" r="11" fill="'+sub+'"/>'
+            + '<ellipse cx="100" cy="120" rx="55" ry="51" fill="'+b+'"/>'
+            + belly + eyes.replace(/cy="110"/g,'cy="112"').replace(/cy="108"/g,'cy="110"').replace(/cy="113"/g,'cy="115"').replace(/cy="107.6"/g,'cy="109.6"') + blush
+            + '<ellipse cx="100" cy="121" rx="3.4" ry="2.4" fill="#ff8fab"/>'
+            + '<path d="M95,126 Q100,130 105,126" fill="none" stroke="'+ink+'" stroke-width="2.2" stroke-linecap="round"/>'
+            + '<rect x="95.4" y="128" width="9.2" height="8" rx="2" fill="#ffffff" stroke="#d8d8d8"/>'
+        };
+        case "haru": return {
+          A:{hatY:58, eyeY:108, neckY:160},
+          s: '<path d="M52,150 Q20,140 30,112" fill="none" stroke="'+b+'" stroke-width="11" stroke-linecap="round"/>'
+            + '<ellipse cx="46" cy="94" rx="15" ry="33" fill="'+ac+'" transform="rotate(16 46 94)"/>'
+            + '<ellipse cx="154" cy="94" rx="15" ry="33" fill="'+ac+'" transform="rotate(-16 154 94)"/>'
+            + '<ellipse cx="100" cy="118" rx="57" ry="53" fill="'+b+'"/>'
+            + '<circle cx="124" cy="94" r="14" fill="'+ac+'" opacity="0.55"/>'
+            + belly + eyes.replace(/cy="110"/g,'cy="108"').replace(/cy="108"/g,'cy="106"').replace(/cy="113"/g,'cy="111"').replace(/cy="107.6"/g,'cy="105.6"') + blush
+            + '<ellipse cx="100" cy="127" rx="18" ry="12" fill="'+sub+'"/>'
+            + '<ellipse cx="100" cy="122" rx="6.4" ry="4.6" fill="'+ink+'"/>'
+            + '<path d="M100,127 v4 M100,131 Q94,136 89,132 M100,131 Q106,136 111,132" fill="none" stroke="'+ink+'" stroke-width="2.2" stroke-linecap="round"/>'
+        };
+        case "sora": return {
+          A:{hatY:50, eyeY:100, neckY:166},
+          s: '<ellipse cx="76" cy="180" rx="13" ry="6" fill="#ff9f1c"/><ellipse cx="124" cy="180" rx="13" ry="6" fill="#ff9f1c"/>'
+            + '<ellipse cx="46" cy="126" rx="9" ry="24" fill="'+b+'" transform="rotate(18 46 126)"/>'
+            + '<ellipse cx="154" cy="126" rx="9" ry="24" fill="'+b+'" transform="rotate(-18 154 126)"/>'
+            + '<ellipse cx="100" cy="116" rx="51" ry="61" fill="'+b+'"/>'
+            + '<path d="M92,58 Q100,46 108,58" fill="none" stroke="'+b+'" stroke-width="5" stroke-linecap="round"/>'
+            + '<ellipse cx="100" cy="136" rx="32" ry="40" fill="'+sub+'"/>'
+            + eyes.replace(/cy="110"/g,'cy="100"').replace(/cy="108"/g,'cy="98"').replace(/cy="113"/g,'cy="103"').replace(/cy="107.6"/g,'cy="97.6"') + blush.replace(/cy="122"/g,'cy="112"')
+            + '<polygon points="87,108 113,108 100,121" fill="#ff9f1c"/>'
+        };
+        case "pan": return {
+          A:{hatY:56, eyeY:108, neckY:160},
+          s: '<circle cx="55" cy="50" r="17" fill="'+ac+'"/><circle cx="145" cy="50" r="17" fill="'+ac+'"/>'
+            + '<ellipse cx="100" cy="119" rx="57" ry="53" fill="'+b+'" stroke="#e3e3da" stroke-width="2"/>'
+            + '<ellipse cx="100" cy="148" rx="30" ry="23" fill="'+sub+'"/>'
+            + '<ellipse cx="79" cy="107" rx="11.5" ry="15" fill="'+ac+'" transform="rotate(-14 79 107)"/>'
+            + '<ellipse cx="121" cy="107" rx="11.5" ry="15" fill="'+ac+'" transform="rotate(14 121 107)"/>'
+            + '<circle cx="80" cy="106" r="5.2" fill="#fff"/><circle cx="120" cy="106" r="5.2" fill="#fff"/>'
+            + '<circle cx="80" cy="107" r="3.4" fill="'+ink+'"/><circle cx="120" cy="107" r="3.4" fill="'+ink+'"/>'
+            + blush
+            + '<ellipse cx="100" cy="119" rx="4" ry="2.8" fill="'+ink+'"/>'
+            + '<path d="M100,122 v3 M100,125 Q95,129 91,126 M100,125 Q105,129 109,126" fill="none" stroke="'+ink+'" stroke-width="2" stroke-linecap="round"/>'
+        };
+        case "ryua": return {
+          A:{hatY:48, eyeY:108, neckY:160},
+          s: '<path d="M150,150 Q186,140 178,104 L170,116 L164,100" fill="none" stroke="'+b+'" stroke-width="10" stroke-linecap="round"/>'
+            + '<polygon points="63,52 54,18 82,38" fill="#ffc93f"/><polygon points="137,52 146,18 118,38" fill="#ffc93f"/>'
+            + '<ellipse cx="100" cy="119" rx="55" ry="52" fill="'+b+'"/>'
+            + '<polygon points="86,66 93,54 100,66" fill="'+ac+'"/><polygon points="104,66 111,54 116,68" fill="'+ac+'"/>'
+            + '<ellipse cx="100" cy="147" rx="28" ry="25" fill="'+sub+'"/>'
+            + '<path d="M84,140 Q100,146 116,140 M86,152 Q100,158 114,152" fill="none" stroke="'+ac+'" stroke-width="2.4"/>'
+            + eyes.replace(/cy="110"/g,'cy="108"').replace(/cy="108"/g,'cy="106"').replace(/cy="113"/g,'cy="111"').replace(/cy="107.6"/g,'cy="105.6"') + blush
+            + '<ellipse cx="100" cy="126" rx="17" ry="11" fill="'+sub+'"/>'
+            + '<circle cx="94" cy="123" r="1.9" fill="'+ink+'"/><circle cx="106" cy="123" r="1.9" fill="'+ink+'"/>'
+            + '<path d="M95,131 Q100,134 105,131" fill="none" stroke="'+ink+'" stroke-width="2.2" stroke-linecap="round"/>'
+            + '<polygon points="90,133 94,133 92,138" fill="#fff"/><polygon points="106,133 110,133 108,138" fill="#fff"/>'
+        };
+      }
+      return { A:{hatY:50, eyeY:110, neckY:160}, s:"" };
+    }
+
+    /* キャラクター全体のSVGを組み立てる */
+    function charSVG(chId, lv, equip){
+      var ch = null, i;
+      for (i=0;i<CHARS.length;i++) if (CHARS[i].id===chId) ch = CHARS[i];
+      if (!ch) ch = CHARS[0];
+      var P = ch.pal[Math.min(lv,10)-1];
+      var bd = bodySVG(ch, P, lv);
+      var A = bd.A;
+      var scale = 0.84 + lv*0.021;
+      var inner = "";
+      inner += auraSVG(equip.aura, lv);
+      if (equip.neck === "cape"){
+        inner += '<path d="M52,108 Q26,150 40,186 L160,186 Q174,150 148,108 Q100,126 52,108 Z" fill="#e63946"/>';
+      }
+      if (lv >= 6){
+        var wcol = (ch.id==="ryua") ? "#ffc93f" : "#ffffff";
+        var wop = (ch.id==="ryua") ? "1" : "0.92";
+        inner += '<path d="M52,104 Q14,84 12,118 Q14,146 52,138 Z" fill="'+wcol+'" opacity="'+wop+'" stroke="rgba(0,0,0,.08)"/>'
+               + '<path d="M148,104 Q186,84 188,118 Q186,146 148,138 Z" fill="'+wcol+'" opacity="'+wop+'" stroke="rgba(0,0,0,.08)"/>';
+      } else if (ch.id === "ryua"){
+        inner += '<path d="M54,108 Q32,96 32,116 Q32,132 54,130 Z" fill="'+P[2]+'"/>'
+               + '<path d="M146,108 Q168,96 168,116 Q168,132 146,130 Z" fill="'+P[2]+'"/>';
+      }
+      inner += bd.s;
+      /* レベルかざり */
+      if (lv >= 4) inner += starPath(100, 148, 8, "#ffc93f");
+      if (lv >= 7){
+        inner += '<path d="M78,158 Q100,170 122,158" fill="none" stroke="#e09c00" stroke-width="2.6"/>';
+        inner += (lv >= 8)
+          ? '<circle cx="100" cy="168" r="7" fill="#4aa5e6" stroke="#e09c00" stroke-width="2"/>'
+          : '<circle cx="100" cy="166" r="4.6" fill="#ef476f" stroke="#e09c00" stroke-width="1.8"/>';
+      }
+      if (lv >= 3) inner += bowSVG(146, 62, "#ff5d8f", 0.9);
+      if (lv >= 2) inner += '<g transform="translate(100,'+(A.hatY-14)+')"><path d="M0,10 Q1,2 0,-4" fill="none" stroke="#2fbf71" stroke-width="2.6"/><path d="M0,-2 Q-10,-10 -14,-4 Q-8,3 0,-2 Z" fill="#2fbf71"/><path d="M0,-2 Q10,-10 14,-4 Q8,3 0,-2 Z" fill="#4ade80"/></g>';
+      /* きせかえ（neck→face→head） */
+      if (equip.neck && equip.neck !== "cape") inner += itemOnChar(equip.neck, A);
+      if (equip.face) inner += itemOnChar(equip.face, A);
+      if (equip.head){
+        inner += itemOnChar(equip.head, A);
+      } else {
+        if (lv >= 10) inner += crownSVG(100, A.hatY+8, true);
+        else if (lv >= 5) inner += crownSVG(100, A.hatY+6, false);
+        if (lv >= 9) inner += '<ellipse cx="100" cy="'+(A.hatY-16)+'" rx="17" ry="5.4" fill="none" stroke="#ffd93b" stroke-width="3.6"/>';
+      }
+      return '<svg viewBox="0 0 200 205" width="100%" height="100%" role="img" aria-label="'+ch.name+'">'
+        + '<ellipse cx="100" cy="192" rx="62" ry="9" fill="rgba(90,70,20,.16)"/>'
+        + '<g transform="translate(100,104) scale('+scale.toFixed(3)+') translate(-100,-104)">'+inner+'</g></svg>';
+    }
+
+    /* ================= ショップ ================= */
+    var SLOTS = { head:"あたま", face:"おかお", neck:"くび・からだ", aura:"オーラ" };
+    var ITEMS = [
+      { id:"santa",      name:"サンタぼうし",     slot:"head", price:40 },
+      { id:"flower",     name:"はなかんむり",     slot:"head", price:90 },
+      { id:"wizard",     name:"まほうぼうし",     slot:"head", price:120 },
+      { id:"gcrown",     name:"おうかん",         slot:"head", price:160 },
+      { id:"glasses",    name:"まるめがね",       slot:"face", price:50 },
+      { id:"heartglass", name:"ハートサングラス", slot:"face", price:70 },
+      { id:"starglass",  name:"ほしめがね",       slot:"face", price:80 },
+      { id:"ribbon",     name:"おおきなリボン",   slot:"neck", price:45 },
+      { id:"scarf",      name:"マフラー",         slot:"neck", price:60 },
+      { id:"cape",       name:"ヒーローマント",   slot:"neck", price:130 },
+      { id:"heartsaura", name:"ハートオーラ",     slot:"aura", price:100 },
+      { id:"staraura",   name:"ほしオーラ",       slot:"aura", price:110 },
+      { id:"rainbowaura",name:"にじオーラ",       slot:"aura", price:200 }
+    ];
+    /* ショップカード用の アイテム単体アイコン */
+    function itemIcon(id){
+      var A = { hatY:52, eyeY:50, neckY:52 };
+      var inner = "";
+      if (id === "cape") inner = '<path d="M28,18 Q14,52 24,84 L76,84 Q86,52 72,18 Q50,30 28,18 Z" fill="#e63946"/>';
+      else if (id === "heartsaura") inner = heartPath(30,36,11,"#ff8fab")+heartPath(72,30,9,"#ffb3c8")+heartPath(52,66,10,"#ff8fab")+heartPath(76,64,7,"#ffd93b");
+      else if (id === "staraura") inner = starPath(32,34,12,"#ffd93b")+starPath(70,28,10,"#ffe27a")+starPath(52,66,11,"#ffd93b")+starPath(78,62,8,"#ff8fab");
+      else if (id === "rainbowaura") inner = '<path d="M14,74 A40,40 0 0 1 86,74" fill="none" stroke="#ef476f" stroke-width="7"/><path d="M23,74 A31,31 0 0 1 77,74" fill="none" stroke="#ffb703" stroke-width="7"/><path d="M32,74 A22,22 0 0 1 68,74" fill="none" stroke="#2fbf71" stroke-width="7"/><path d="M41,74 A13,13 0 0 1 59,74" fill="none" stroke="#4aa5e6" stroke-width="7"/>';
+      else inner = '<g transform="translate(0,8)">'+itemOnChar(id, A)+'</g>';
+      /* itemOnChar は x=100 中心で描くので、アイコン用に -50 ずらす */
+      if (["santa","flower","wizard","gcrown","glasses","heartglass","starglass","ribbon","scarf"].indexOf(id) >= 0){
+        inner = '<g transform="translate(-50,6)">'+itemOnChar(id, A)+'</g>';
+      }
+      return '<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">'+inner+'</svg>';
+    }
+
+    /* ================= 状態（共有版：プロフィール制） ================= */
+    /* S は「いま選んでいるプロフィール」への参照。profiles の中身そのものを指す */
+    function defaultProfile(){
+      return {
+        playerName:"", char:"momi", xp:0, coins:0, grade:"g5",
+        cleared:{},           /* topicId -> stars(1..3) */
+        owned:{},             /* itemId -> true */
+        equip:{ head:null, face:null, neck:null, aura:null },
+        total:0, firstTry:0,  /* 解いた問題数／最初から正解した数 */
+        history:[]            /* {date, topic, grade, stars, firstTry, total} */
+      };
+    }
+    var MAX_PROFILES = 4;
+    var profiles = [];
+    var activeProfile = 0;
+    var S = defaultProfile();
+    /* プロフィール作成フォーム用の一時選択 */
+    var newGrade = "g5", newChar = "momi";
+    var cur = { topic:null, slide:0, q:0, firstTry:0, solved:0, mistakes:0, gainedXp:0, gainedCoins:0, answered:false, wrongOnce:false };
+
+    function $(id){ return document.getElementById(id); }
+    function curChar(){ for (var i=0;i<CHARS.length;i++) if (CHARS[i].id===S.char) return CHARS[i]; return CHARS[0]; }
+    function lv(){ return levelOf(S.xp); }
+
+    /* ---------- サウンド（小さな電子音） ---------- */
+    var AC = null;
+    function tone(freq, t, dur, type){
+      try{
+        if (!AC) AC = new (window.AudioContext||window.webkitAudioContext)();
+        if (AC.state === "suspended") AC.resume();
+        var o = AC.createOscillator(), g = AC.createGain();
+        o.type = type||"sine"; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.12, AC.currentTime + t);
+        g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + t + dur);
+        o.connect(g); g.connect(AC.destination);
+        o.start(AC.currentTime + t); o.stop(AC.currentTime + t + dur);
+      }catch(e){}
+    }
+    function sndOK(){ tone(660,0,0.12); tone(880,0.1,0.18); }
+    function sndNG(){ tone(220,0,0.2,"triangle"); }
+    function sndLv(){ tone(523,0,0.12); tone(659,0.1,0.12); tone(784,0.2,0.12); tone(1046,0.3,0.3); }
+
+    function toast(msg){
+      var t = $("toast"); t.textContent = msg; t.classList.add("show");
+      clearTimeout(toast._h); toast._h = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+    }
+    function confetti(){
+      var colors = ["#ff7a59","#ffb703","#00a896","#ff8fab","#4aa5e6","#ffd93b"];
+      for (var i=0;i<36;i++){
+        var d = document.createElement("div");
+        d.className = "confetti";
+        d.style.left = (Math.random()*100)+"vw";
+        d.style.background = colors[i % colors.length];
+        d.style.animationDuration = (1.6 + Math.random()*1.6)+"s";
+        d.style.animationDelay = (Math.random()*0.4)+"s";
+        document.body.appendChild(d);
+        (function(el){ setTimeout(function(){ el.remove(); }, 4200); })(d);
+      }
+    }
+
+    /* ---------- 画面切り替え ---------- */
+    var VIEWS = ["setup","home","lesson","quiz","result","shop","closet","chars","record"];
+    var currentView = "setup";
+    function show(view){
+      currentView = view;
+      for (var i=0;i<VIEWS.length;i++) $("view-"+VIEWS[i]).classList.toggle("on", VIEWS[i]===view);
+      var isSetup = (view==="setup");
+      $("statusBar").classList.toggle("hidden", isSetup);
+      $("navRow").classList.toggle("hidden", isSetup);
+      $("navHome").classList.toggle("on", view==="home"||view==="lesson"||view==="quiz"||view==="result");
+      $("navShop").classList.toggle("on", view==="shop");
+      $("navCloset").classList.toggle("on", view==="closet");
+      $("navChars").classList.toggle("on", view==="chars");
+      $("navRecord").classList.toggle("on", view==="record");
+      window.scrollTo(0,0);
+    }
+
+    /* ---------- ステータスバー＆ホーム ---------- */
+    function renderStatus(){
+      var L = lv(), ch = curChar();
+      $("sbChar").innerHTML = charSVG(S.char, L, S.equip);
+      $("sbName").textContent = S.playerName ? S.playerName : ch.name;
+      $("sbLv").textContent = "Lv."+L;
+      $("sbCoins").textContent = S.coins;
+      var pct, txt;
+      if (L >= 10){ pct = 100; txt = "MAX!"; }
+      else {
+        var cur0 = XP_NEED[L-1], nxt = XP_NEED[L];
+        pct = Math.round((S.xp-cur0)/(nxt-cur0)*100);
+        txt = "つぎまで あと "+(nxt - S.xp)+" XP";
+      }
+      $("sbXp").style.width = pct+"%";
+      $("sbXpText").textContent = txt;
+    }
+    function renderHome(){
+      var L = lv(), ch = curChar();
+      $("stageChar").innerHTML = charSVG(S.char, L, S.equip);
+      $("rankLine").textContent = ch.name+"（"+ch.sp+"） ・ レベル "+L+" ・ "+RANKS[L-1];
+      $("homeBubble").textContent = ch.greet + (S.cleared && Object.keys(S.cleared).length ? " クリアした トピックは "+Object.keys(S.cleared).length+" つだよ。つづきを がんばろう！" : " まずは スライドで まなんでから、もんだいに ちょうせんしてね。");
+      $("nextLv").textContent = (L>=10)
+        ? "🎉 レベル10（レジェンド）に たっしたよ！ すごい！"
+        : "レベル"+(L+1)+"まで あと "+(XP_NEED[L]-S.xp)+" XP ・ レベルが あがると "+ch.name+" の 色と かざりが かわるよ";
+      renderStatus();
+      renderGrades(); renderTopics();
+      renderProfileLists();
+    }
+    function renderGrades(){
+      var html = "";
+      for (var i=0;i<GRADES.length;i++){
+        html += '<button type="button" class="gtab'+(S.grade===GRADES[i].id?" on":"")+'" data-grade="'+GRADES[i].id+'">英検 '+GRADES[i].label+'</button>';
+      }
+      $("gradeTabs").innerHTML = html;
+      var btns = $("gradeTabs").querySelectorAll("button");
+      for (var j=0;j<btns.length;j++){
+        btns[j].addEventListener("click", function(){
+          S.grade = this.getAttribute("data-grade"); renderGrades(); renderTopics(); saveProgress();
+        });
+      }
+    }
+    function starsStr(n){
+      var s = "";
+      for (var i=1;i<=3;i++) s += '<span class="'+(i<=n?"":"off")+'">★</span>';
+      return s;
+    }
+    function renderTopics(){
+      var list = TOPICS[S.grade], html = "";
+      for (var i=0;i<list.length;i++){
+        var t = list[i], st = S.cleared[t.id] || 0;
+        html += '<button type="button" class="topic" data-topic="'+t.id+'">'
+          + '<span class="tt">'+t.t+'</span>'
+          + '<span class="meta"><span class="stars">'+starsStr(st)+'</span>'
+          + (st>0 ? '<span class="cleartag">クリア！</span>' : '<span class="donetag">スライド解説 → もんだい</span>')
+          + '</span></button>';
+      }
+      $("topicList").innerHTML = html;
+      var btns = $("topicList").querySelectorAll("button");
+      for (var j=0;j<btns.length;j++){
+        btns[j].addEventListener("click", function(){ openLesson(this.getAttribute("data-topic")); });
+      }
+    }
+    function findTopic(id){
+      for (var g in TOPICS){ for (var i=0;i<TOPICS[g].length;i++) if (TOPICS[g][i].id===id) return TOPICS[g][i]; }
+      return null;
+    }
+
+    /* ---------- レッスン（スライド） ---------- */
+    function openLesson(topicId){
+      cur.topic = findTopic(topicId); cur.slide = 0;
+      show("lesson"); renderSlide();
+    }
+    function renderSlide(){
+      var t = cur.topic, sl = t.slides[cur.slide], n = t.slides.length;
+      $("lessonProg").textContent = t.t+" ・ かいせつ "+(cur.slide+1)+" / "+n;
+      $("slideTitle").textContent = sl.h;
+      var lines = "";
+      for (var i=0;i<sl.b.length;i++) lines += "<div>"+sl.b[i]+"</div>";
+      $("slideLines").innerHTML = lines;
+      $("slideEn").textContent = sl.ex[0];
+      $("slideJp").textContent = sl.ex[1];
+      var dots = "";
+      for (var j=0;j<n;j++) dots += '<span class="'+(j===cur.slide?"on":"")+'"></span>';
+      $("slideDots").innerHTML = dots;
+      $("slidePrev").disabled = (cur.slide===0);
+      $("slideNext").textContent = (cur.slide===n-1) ? "さいごの スライド" : "つぎへ →";
+      $("slideNext").disabled = (cur.slide===n-1);
+      $("slideToQuiz").classList.toggle("hidden", cur.slide!==n-1);
+    }
+
+    /* ---------- クイズ ---------- */
+    function startQuiz(){
+      cur.q = 0; cur.firstTry = 0; cur.solved = 0; cur.mistakes = 0;
+      cur.gainedXp = 0; cur.gainedCoins = 0;
+      show("quiz"); renderQuestion();
+    }
+    function renderQuestion(){
+      var t = cur.topic, q = t.quiz[cur.q];
+      cur.answered = false; cur.wrongOnce = false;
+      $("quizProg").textContent = t.t+" ・ もんだい "+(cur.q+1)+" / "+t.quiz.length;
+      $("qText").innerHTML = q.q.replace("___", '<span class="blank">?</span>');
+      $("qJp").textContent = q.jp;
+      var html = "";
+      for (var i=0;i<q.c.length;i++){
+        html += '<button type="button" class="choice en" data-i="'+i+'">'+q.c[i]+'</button>';
+      }
+      $("qChoices").innerHTML = html;
+      $("qFeedback").className = "feedback";
+      $("qFeedback").innerHTML = "";
+      $("qNext").classList.add("hidden");
+      var btns = $("qChoices").querySelectorAll("button");
+      for (var j=0;j<btns.length;j++){
+        btns[j].addEventListener("click", function(){ answer(parseInt(this.getAttribute("data-i"),10), this); });
+      }
+    }
+    function gain(xp, coins){
+      var before = lv();
+      S.xp += xp; S.coins += coins;
+      cur.gainedXp += xp; cur.gainedCoins += coins;
+      renderStatus();
+      var after = lv();
+      if (after > before){ pendingLevelUp = after; }
+      saveProgress();
+    }
+    var pendingLevelUp = 0;
+    function answer(i, btn){
+      if (cur.answered) return;
+      var q = cur.topic.quiz[cur.q], fb = $("qFeedback");
+      if (i === q.a){
+        cur.answered = true; cur.solved++;
+        S.total = (S.total||0) + 1;
+        if (!cur.wrongOnce) S.firstTry = (S.firstTry||0) + 1;
+        btn.classList.add("right");
+        var all = $("qChoices").querySelectorAll("button");
+        for (var j=0;j<all.length;j++) all[j].disabled = true;
+        var xp = cur.wrongOnce ? 4 : 10, coins = cur.wrongOnce ? 5 : 12;
+        if (!cur.wrongOnce) cur.firstTry++;
+        gain(xp, coins);
+        sndOK();
+        fb.className = "feedback show ok";
+        fb.innerHTML = "⭕ <b>せいかい！</b> "+q.w
+          + '<div class="gain">＋'+xp+' XP ・ ＋'+coins+' コイン</div>';
+        $("qNext").textContent = (cur.q === cur.topic.quiz.length-1) ? "けっかを みる →" : "つぎの もんだいへ →";
+        $("qNext").classList.remove("hidden");
+      } else {
+        cur.wrongOnce = true; cur.mistakes++;
+        btn.classList.add("wrong"); btn.disabled = true;
+        sndNG();
+        fb.className = "feedback show ng";
+        fb.innerHTML = "❌ <b>おしい！</b> ヒント："+q.w+" もういちど かんがえてみよう。";
+      }
+    }
+    function nextQuestion(){
+      if (cur.q < cur.topic.quiz.length - 1){ cur.q++; renderQuestion(); }
+      else finishQuiz();
+    }
+    function finishQuiz(){
+      var t = cur.topic;
+      var stars = (cur.firstTry>=5) ? 3 : (cur.firstTry>=3) ? 2 : 1;
+      if (!S.cleared[t.id] || S.cleared[t.id] < stars) S.cleared[t.id] = stars;
+      if (!Array.isArray(S.history)) S.history = [];
+      S.history.unshift({ date:new Date().toISOString(), topic:t.id, grade:S.grade, stars:stars, firstTry:cur.firstTry, total:t.quiz.length });
+      if (S.history.length > 100) S.history.length = 100;
+      saveProgress();
+      $("resStars").innerHTML = starsStr(stars);
+      $("resText").innerHTML = "はじめから せいかいは "+cur.firstTry+" / "+t.quiz.length+" もん<br>"
+        + "ゲット： <span style='color:#b97b00'>＋"+cur.gainedXp+" XP ・ ＋"+cur.gainedCoins+" コイン</span>";
+      show("result");
+      renderStatus(); renderHome();
+      confetti(); sndOK();
+      maybeLevelUp();
+    }
+    function maybeLevelUp(){
+      if (!pendingLevelUp) return;
+      var L = pendingLevelUp; pendingLevelUp = 0;
+      $("lvChar").innerHTML = charSVG(S.char, L, S.equip);
+      $("lvTitle").textContent = curChar().name+" が レベル "+L+" に なった！";
+      $("lvText").textContent = "ランクは「"+RANKS[L-1]+"」。色や かざりが かわったよ。ホームで 見てみてね！";
+      $("lvOverlay").classList.add("show");
+      sndLv(); confetti();
+    }
+
+    /* ---------- ショップ＆きせかえ ---------- */
+    function itemById(id){ for (var i=0;i<ITEMS.length;i++) if (ITEMS[i].id===id) return ITEMS[i]; return null; }
+    function renderShop(){
+      var html = "";
+      for (var i=0;i<ITEMS.length;i++){
+        var it = ITEMS[i], owned = !!S.owned[it.id], eq = (S.equip[it.slot]===it.id);
+        var btn;
+        if (eq) btn = '<button type="button" class="buy eq" data-act="unequip" data-id="'+it.id+'">つけている（はずす）</button>';
+        else if (owned) btn = '<button type="button" class="buy owned" data-act="equip" data-id="'+it.id+'">つける</button>';
+        else btn = '<button type="button" class="buy" data-act="buy" data-id="'+it.id+'"'+(S.coins<it.price?" disabled":"")+'>🪙 '+it.price+' コインで かう</button>';
+        html += '<div class="item"><div class="ic">'+itemIcon(it.id)+'</div>'
+          + '<div class="nm">'+it.name+'</div><div class="slot">'+SLOTS[it.slot]+'</div>'+btn+'</div>';
+      }
+      $("shopGrid").innerHTML = html;
+      bindItemButtons($("shopGrid"));
+      renderStatus();
+    }
+    function bindItemButtons(root){
+      var btns = root.querySelectorAll("button[data-act]");
+      for (var i=0;i<btns.length;i++){
+        btns[i].addEventListener("click", function(){
+          var act = this.getAttribute("data-act"), it = itemById(this.getAttribute("data-id"));
+          if (act === "buy"){
+            if (S.coins < it.price) return;
+            S.coins -= it.price; S.owned[it.id] = true; S.equip[it.slot] = it.id;
+            toast(it.name+" を かったよ！ つけてみたよ 👗");
+            sndOK();
+          } else if (act === "equip"){
+            S.equip[it.slot] = it.id; toast(it.name+" を つけたよ！");
+          } else if (act === "unequip"){
+            S.equip[it.slot] = null; toast(it.name+" を はずしたよ。");
+          }
+          saveProgress();
+          renderShop(); renderCloset(); renderHome();
+        });
+      }
+    }
+    function renderCloset(){
+      $("closetChar").innerHTML = charSVG(S.char, lv(), S.equip);
+      var slotKeys = ["head","face","neck","aura"], html = "";
+      for (var s=0;s<slotKeys.length;s++){
+        var slot = slotKeys[s];
+        html += '<div class="slotgroup"><h3>'+SLOTS[slot]+'</h3><div class="shopgrid">';
+        var has = false;
+        for (var i=0;i<ITEMS.length;i++){
+          var it = ITEMS[i];
+          if (it.slot !== slot || !S.owned[it.id]) continue;
+          has = true;
+          var eq = (S.equip[slot]===it.id);
+          html += '<div class="item"><div class="ic">'+itemIcon(it.id)+'</div><div class="nm">'+it.name+'</div>'
+            + (eq ? '<button type="button" class="buy eq" data-act="unequip" data-id="'+it.id+'">つけている（はずす）</button>'
+                  : '<button type="button" class="buy owned" data-act="equip" data-id="'+it.id+'">つける</button>')
+            + '</div>';
+        }
+        if (!has) html += '<p style="font-weight:700;color:var(--ink-soft);margin:0;grid-column:1/-1;">まだ ないよ。ショップで かえるよ。</p>';
+        html += '</div></div>';
+      }
+      $("closetSlots").innerHTML = html;
+      bindItemButtons($("closetSlots"));
+      renderStatus();
+    }
+    function renderChars(){
+      var html = "";
+      for (var i=0;i<CHARS.length;i++){
+        var c = CHARS[i];
+        html += '<button type="button" class="charcard'+(S.char===c.id?" on":"")+'" data-char="'+c.id+'">'
+          + '<span class="cv">'+charSVG(c.id, lv(), {})+'</span>'
+          + '<span class="nm">'+c.name+'</span><span class="sp">'+c.sp+'</span></button>';
+      }
+      $("charGrid").innerHTML = html;
+      var btns = $("charGrid").querySelectorAll("button");
+      for (var j=0;j<btns.length;j++){
+        btns[j].addEventListener("click", function(){
+          S.char = this.getAttribute("data-char");
+          toast(curChar().name+" が あいぼうに なったよ！");
+          saveProgress();
+          renderChars(); renderHome();
+        });
+      }
+    }
+
+    /* ================= 共有版：プロフィール管理 ================= */
+    function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]; }); }
+    function charById(id){ for (var i=0;i<CHARS.length;i++) if (CHARS[i].id===id) return CHARS[i]; return CHARS[0]; }
+    function gradeLabelOf(id){ for (var i=0;i<GRADES.length;i++) if (GRADES[i].id===id) return GRADES[i].label; return "5級"; }
+    function allTopicIds(){ var ids=[]; for (var g in TOPICS) for (var i=0;i<TOPICS[g].length;i++) ids.push(TOPICS[g][i].id); return ids; }
+
+    function sanitizeProfile(ns){
+      if (!ns || typeof ns !== "object") return null;
+      if (!ns.char && typeof ns.playerName !== "string" && typeof ns.name !== "string") return null;
+      var clean = defaultProfile(), i, j;
+      if (typeof ns.playerName === "string") clean.playerName = ns.playerName.slice(0,20);
+      else if (typeof ns.name === "string") clean.playerName = ns.name.slice(0,20);
+      for (i=0;i<CHARS.length;i++) if (CHARS[i].id===ns.char) clean.char = ns.char;
+      for (i=0;i<GRADES.length;i++) if (GRADES[i].id===ns.grade) clean.grade = ns.grade;
+      clean.xp = isFinite(+ns.xp) ? Math.max(0, Math.floor(+ns.xp)) : 0;
+      clean.coins = isFinite(+ns.coins) ? Math.max(0, Math.floor(+ns.coins)) : 0;
+      clean.total = isFinite(+ns.total) ? Math.max(0, Math.floor(+ns.total)) : 0;
+      clean.firstTry = isFinite(+ns.firstTry) ? Math.max(0, Math.floor(+ns.firstTry)) : 0;
+      var ids = allTopicIds();
+      if (ns.cleared && typeof ns.cleared === "object"){
+        for (i=0;i<ids.length;i++){
+          var v = Math.floor(+ns.cleared[ids[i]]);
+          if (v>=1 && v<=3) clean.cleared[ids[i]] = v;
+        }
+      }
+      if (Array.isArray(ns.owned)){
+        for (i=0;i<ns.owned.length;i++) if (itemById(ns.owned[i])) clean.owned[ns.owned[i]] = true;
+      } else if (ns.owned && typeof ns.owned === "object"){
+        for (i=0;i<ITEMS.length;i++) if (ns.owned[ITEMS[i].id]) clean.owned[ITEMS[i].id] = true;
+      }
+      if (ns.equip && typeof ns.equip === "object"){
+        var slots = ["head","face","neck","aura"];
+        for (i=0;i<slots.length;i++){
+          var it = itemById(ns.equip[slots[i]]);
+          if (it && it.slot===slots[i] && clean.owned[it.id]) clean.equip[slots[i]] = it.id;
+        }
+      }
+      if (Array.isArray(ns.history)){
+        clean.history = ns.history.filter(function(h){ return h && typeof h==="object"; }).slice(0,100);
+      }
+      return clean;
+    }
+
+    function fillProfileList(elId, mode){
+      var box = $(elId); if (!box) return;
+      box.innerHTML = "";
+      if (!profiles.length){ box.innerHTML = '<p style="font-weight:700;color:var(--ink-soft);margin:0;">まだ プロフィールが ありません。</p>'; return; }
+      profiles.forEach(function(p, idx){
+        var ch = charById(p.char), plv = levelOf(p.xp);
+        var clearedCount = Object.keys(p.cleared||{}).length;
+        var item = document.createElement("div");
+        item.className = "profile-item" + ((mode!=="setup" && idx===activeProfile) ? " active" : "");
+        var ava = document.createElement("div"); ava.className = "pava";
+        ava.innerHTML = charSVG(p.char, plv, p.equip);
+        var meta = document.createElement("div"); meta.className = "profile-meta";
+        meta.innerHTML = '<span class="pnm">'+esc(p.playerName || ch.name)+'</span> <span>（'+esc(ch.name)+'）</span><br>'
+          + '英検'+esc(gradeLabelOf(p.grade))+' ・ Lv.'+plv+' '+esc(RANKS[plv-1])+'<br>🪙 '+p.coins+' コイン ・ ⭐ '+p.xp+' XP ・ クリア '+clearedCount+' トピック';
+        var act = document.createElement("div"); act.className = "profile-actions";
+        if (mode!=="setup" && idx===activeProfile){
+          var tag = document.createElement("span");
+          tag.textContent = "いま あそび中"; tag.style.cssText = "background:var(--gold);color:#5c3d00;font-weight:800;border-radius:999px;padding:3px 10px;font-size:.78rem;text-align:center;";
+          act.appendChild(tag);
+        } else {
+          var b = document.createElement("button"); b.type = "button"; b.className = "btn primary";
+          b.textContent = (mode==="setup") ? "この子で あそぶ" : "切りかえる";
+          b.addEventListener("click", (function(i){ return function(){ chooseProfile(i); }; })(idx));
+          act.appendChild(b);
+        }
+        if (mode==="record"){
+          var del = document.createElement("button"); del.type = "button"; del.className = "btn"; del.textContent = "消す";
+          del.addEventListener("click", (function(i, btn){ return function(){
+            if (btn.getAttribute("data-arm")){ deleteProfile(i); }
+            else { btn.setAttribute("data-arm","1"); btn.textContent = "本当に消す？"; setTimeout(function(){ btn.removeAttribute("data-arm"); btn.textContent = "消す"; }, 3500); }
+          }; })(idx, del));
+          act.appendChild(del);
+        }
+        item.appendChild(ava); item.appendChild(meta); item.appendChild(act);
+        box.appendChild(item);
+      });
+    }
+    function renderProfileLists(){
+      fillProfileList("profileListSetup","setup");
+      fillProfileList("profileListHome","app");
+      fillProfileList("profileListRecord","record");
+      var has = profiles.length>0;
+      var pc = $("profileCardSetup"); if (pc) pc.style.display = has ? "" : "none";
+      var back = $("setupBackBtn"); if (back) back.style.display = has ? "" : "none";
+      var sb = $("setupStartBtn");
+      if (sb){
+        if (profiles.length>=MAX_PROFILES){ sb.disabled = true; sb.textContent = "プロフィールは "+MAX_PROFILES+"つまでです"; }
+        else { sb.disabled = false; sb.textContent = has ? "もう1人分 つくって スタート！" : "ぼうけん スタート！"; }
+      }
+    }
+    function chooseProfile(i){
+      if (i<0 || i>=profiles.length) return;
+      activeProfile = i; S = profiles[i];
+      newGrade = S.grade || "g5";
+      saveProgress();
+      enterApp();
+    }
+    function deleteProfile(i){
+      if (i<0 || i>=profiles.length) return;
+      profiles.splice(i,1);
+      if (!profiles.length){
+        activeProfile = 0; S = defaultProfile();
+        saveProgress(); showSetup(); return;
+      }
+      if (i<activeProfile) activeProfile--;
+      if (activeProfile>=profiles.length) activeProfile = profiles.length-1;
+      S = profiles[activeProfile];
+      saveProgress();
+      if (currentView==="setup"){ renderSetup(); }
+      else { renderAll(); show("record"); }
+    }
+    function enterApp(){
+      show("home"); renderAll();
+    }
+    function renderAll(){
+      renderHome(); renderRecord();
+    }
+    function showSetup(){
+      show("setup"); renderSetup();
+    }
+    function renderSetup(){
+      renderSetupGrades(); renderSetupChars(); renderProfileLists();
+    }
+    function renderSetupGrades(){
+      var html = "";
+      for (var i=0;i<GRADES.length;i++){
+        html += '<button type="button" class="gtab'+(newGrade===GRADES[i].id?" on":"")+'" data-ngrade="'+GRADES[i].id+'">英検 '+GRADES[i].label+'</button>';
+      }
+      $("setupGradeTabs").innerHTML = html;
+      var btns = $("setupGradeTabs").querySelectorAll("button");
+      for (var j=0;j<btns.length;j++){
+        btns[j].addEventListener("click", function(){ newGrade = this.getAttribute("data-ngrade"); renderSetupGrades(); });
+      }
+    }
+    function renderSetupChars(){
+      var html = "";
+      for (var i=0;i<CHARS.length;i++){
+        var c = CHARS[i];
+        html += '<button type="button" class="charcard'+(newChar===c.id?" on":"")+'" data-nchar="'+c.id+'">'
+          + '<span class="cv">'+charSVG(c.id, 3, {})+'</span>'
+          + '<span class="nm">'+c.name+'</span><span class="sp">'+c.sp+'</span></button>';
+      }
+      $("setupCharGrid").innerHTML = html;
+      var btns = $("setupCharGrid").querySelectorAll("button");
+      for (var j=0;j<btns.length;j++){
+        btns[j].addEventListener("click", function(){ newChar = this.getAttribute("data-nchar"); renderSetupChars(); });
+      }
+    }
+    function createProfile(){
+      var msg = $("setupMsg");
+      if (profiles.length>=MAX_PROFILES){ msg.textContent = "プロフィールは "+MAX_PROFILES+"つまでです。「きろく」画面でどれかを消してから作ってね。"; return; }
+      var name = $("setupNameInput").value.replace(/^\s+|\s+$/g,"");
+      if (!name){ msg.textContent = "なまえを 入れてね。"; return; }
+      var np = defaultProfile();
+      np.playerName = name; np.char = newChar; np.grade = newGrade || "g5";
+      profiles.push(np); activeProfile = profiles.length-1; S = np;
+      $("setupNameInput").value = ""; msg.textContent = "";
+      saveProgress();
+      enterApp();
+      toast(name+" の プロフィールで スタート！");
+    }
+
+    /* ---------- きろく ---------- */
+    function renderRecord(){
+      var box = $("statsBox"); if (!box) return;
+      var ch = curChar(), L = lv();
+      var clearedCount = Object.keys(S.cleared||{}).length;
+      var starTotal = 0; for (var k in S.cleared) starTotal += S.cleared[k];
+      var rate = S.total ? Math.round(S.firstTry/S.total*100) : 0;
+      var gradeRows = "";
+      for (var gi=0; gi<GRADES.length; gi++){
+        var list = TOPICS[GRADES[gi].id], done = 0;
+        for (var ti=0; ti<list.length; ti++) if (S.cleared[list[ti].id]) done++;
+        gradeRows += '<div class="kv"><span>英検'+GRADES[gi].label+' のクリア</span><strong>'+done+' / '+list.length+' トピック</strong></div>';
+      }
+      box.innerHTML =
+        '<div class="kv"><span>あそんでいる人</span><strong>'+esc(S.playerName || "（なまえ未設定）")+'</strong></div>'
+        + '<div class="kv"><span>あいぼう</span><strong>'+esc(ch.name)+'（'+esc(ch.sp)+'）／ Lv.'+L+' '+esc(RANKS[L-1])+'</strong></div>'
+        + '<div class="kv"><span>いまの級</span><strong>英検'+esc(gradeLabelOf(S.grade))+'</strong></div>'
+        + '<div class="kv"><span>コイン / XP</span><strong>'+S.coins+' / '+S.xp+'</strong></div>'
+        + '<div class="kv"><span>クリアしたトピック</span><strong>'+clearedCount+' つ（★ '+starTotal+'）</strong></div>'
+        + gradeRows
+        + '<div class="kv"><span>解いた問題</span><strong>'+(S.total||0)+' もん</strong></div>'
+        + '<div class="kv"><span>最初から正解</span><strong>'+(S.firstTry||0)+' もん（'+rate+'%）</strong></div>';
+      renderProfileLists();
+    }
+
+    /* ---------- バックアップコード ---------- */
+    function encodeState(){
+      var s = JSON.stringify({ v:1, profiles:profiles, active:activeProfile });
+      return btoa(unescape(encodeURIComponent(s)));
+    }
+    function decodeState(code){
+      var s = decodeURIComponent(escape(atob(String(code||"").replace(/\s+/g,""))));
+      return JSON.parse(s);
+    }
+    function importFrom(text, msgEl){
+      try{
+        var ns = decodeState(text);
+        var list = null, act = 0;
+        if (ns && Array.isArray(ns.profiles) && ns.profiles.length){
+          list = ns.profiles.map(sanitizeProfile).filter(function(p){ return !!p; });
+          act = Number(ns.active)||0;
+        } else if (ns && (ns.char || ns.playerName || ns.name)){
+          var c = sanitizeProfile(ns); if (c){ list = [c]; act = 0; }
+        }
+        if (!list || !list.length) throw new Error("bad");
+        profiles = list.slice(0, MAX_PROFILES);
+        activeProfile = Math.min(Math.max(0,act), profiles.length-1);
+        S = profiles[activeProfile];
+        saveProgress(); enterApp();
+        if (msgEl) msgEl.textContent = "読み込みました！全プロフィールを取り込みました。クラウドにも保存しました。";
+        return true;
+      }catch(e){
+        if (msgEl) msgEl.textContent = "コードが正しくありません。全体をコピーできているか確認してください。";
+        return false;
+      }
+    }
+
+    /* ================= Firebase クラウド同期（家族コード方式） ================= */
+    /* 普通の English Island と同じプロジェクト。保存先は grammar-saves/ 以下で文法版専用 */
+    var firebaseConfig = {
+      apiKey: "AIzaSyAcYel7IdVQXrBu2f-tAQ6YLxruunwsS4k",
+      authDomain: "english-island-5.firebaseapp.com",
+      databaseURL: "https://english-island-5-default-rtdb.firebaseio.com",
+      projectId: "english-island-5",
+      storageBucket: "english-island-5.firebasestorage.app",
+      messagingSenderId: "303241948348",
+      appId: "1:303241948348:web:fa4918781aebe9de1af4b9"
+    };
+    var LS_KEY = "ei-grammar-shared-v1";
+    var familyCode = null;
+    var localUpdatedAt = 0;
+    var lastUploadedAt = 0;
+    var db = null, cloudRef = null, cloudReady = false, applyingRemote = false;
+    var saveTimer = null;
+
+    function genFamilyCode(){
+      var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", out = "";
+      try{
+        var buf = new Uint8Array(16); window.crypto.getRandomValues(buf);
+        for (var i=0;i<16;i++) out += chars[buf[i]%chars.length];
+      }catch(e){
+        for (var j=0;j<16;j++) out += chars[Math.floor(Math.random()*chars.length)];
+      }
+      return out;
+    }
+    function prettyCode(c){ return c ? c.replace(/(.{4})(?=.)/g,"$1-") : "----"; }
+    function normalizeCode(s){ return String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,""); }
+    function setSyncStatus(mode, text){
+      var dots = document.querySelectorAll(".syncDot"), txts = document.querySelectorAll(".syncText"), i;
+      for (i=0;i<dots.length;i++) dots[i].className = "sync-dot syncDot " + (mode||"");
+      for (i=0;i<txts.length;i++) txts[i].textContent = text;
+    }
+    function renderFamilyCode(){
+      var box = $("familyCodeBox");
+      if (box) box.textContent = prettyCode(familyCode);
+    }
+    function persistLocal(){
+      try{
+        localStorage.setItem(LS_KEY, JSON.stringify({ code:familyCode, updatedAt:localUpdatedAt, profiles:profiles, active:activeProfile }));
+      }catch(e){}
+    }
+    function loadLocal(){
+      try{
+        var raw = localStorage.getItem(LS_KEY); if (!raw) return false;
+        var d = JSON.parse(raw); if (!d) return false;
+        if (typeof d.code==="string" && d.code) familyCode = d.code;
+        localUpdatedAt = Number(d.updatedAt)||0;
+        if (Array.isArray(d.profiles) && d.profiles.length){
+          var list = d.profiles.map(sanitizeProfile).filter(function(p){ return !!p; }).slice(0, MAX_PROFILES);
+          if (list.length){
+            profiles = list;
+            activeProfile = Math.min(Math.max(0, Number(d.active)||0), profiles.length-1);
+            S = profiles[activeProfile];
+            return true;
+          }
+        }
+        return false;
+      }catch(e){ return false; }
+    }
+    function saveProgress(){
+      if (applyingRemote) return;
+      if (!profiles.length){ persistLocal(); return; }
+      localUpdatedAt = Date.now();
+      persistLocal();
+      if (!cloudReady || !cloudRef){ setSyncStatus("off","端末に保存しました（クラウド未接続）"); return; }
+      setSyncStatus("busy","クラウドに保存中…");
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(uploadToCloud, 600);
+    }
+    function uploadToCloud(){
+      if (!cloudReady || !cloudRef || !profiles.length) return;
+      var ts = localUpdatedAt;
+      var payload = { v:1, profiles:profiles, activeProfile:activeProfile, updatedAt:ts };
+      lastUploadedAt = ts;
+      cloudRef.set(payload).then(function(){
+        if (localUpdatedAt===ts) setSyncStatus("ok","クラウドに保存しました " + new Date(ts).toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"}));
+      }).catch(function(){
+        setSyncStatus("off","クラウドに送れませんでした（端末には保存済み）");
+      });
+    }
+    function applyCloudData(payload){
+      if (!payload) return false;
+      var ts = Number(payload.updatedAt)||0;
+      if (ts<=localUpdatedAt) return false;
+      if (!Array.isArray(payload.profiles) || !payload.profiles.length) return false;
+      var list = payload.profiles.map(sanitizeProfile).filter(function(p){ return !!p; }).slice(0, MAX_PROFILES);
+      if (!list.length) return false;
+      applyingRemote = true;
+      profiles = list;
+      activeProfile = Math.min(Math.max(0, Number(payload.activeProfile)||0), profiles.length-1);
+      S = profiles[activeProfile];
+      localUpdatedAt = ts;
+      persistLocal();
+      applyingRemote = false;
+      setSyncStatus("ok","クラウドの新しい記録を読み込みました");
+      if (currentView==="setup"){ renderSetup(); } else { renderAll(); }
+      return true;
+    }
+    function attachCloud(code){
+      if (cloudRef){ try{ cloudRef.off(); }catch(e){} cloudRef = null; }
+      if (!db) return;
+      cloudRef = db.ref("grammar-saves/"+code+"/state");
+      cloudRef.on("value", function(snap){
+        var val = snap.val();
+        if (!val){
+          if (profiles.length){ if (!localUpdatedAt){ localUpdatedAt = Date.now(); persistLocal(); } uploadToCloud(); }
+          return;
+        }
+        if (Number(val.updatedAt)===lastUploadedAt) return;
+        applyCloudData(val);
+      }, function(){
+        setSyncStatus("off","クラウドに接続できません（端末保存で遊べます）");
+      });
+    }
+    function initCloud(){
+      loadLocal();
+      if (!familyCode){ familyCode = genFamilyCode(); persistLocal(); }
+      renderFamilyCode();
+      renderSetup();
+      try{
+        if (typeof firebase==="undefined") throw new Error("sdk");
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.database();
+        cloudReady = true;
+        try{
+          db.ref(".info/connected").on("value", function(s){
+            if (s.val()===true){ if (localUpdatedAt!==lastUploadedAt && profiles.length) uploadToCloud(); else setSyncStatus("ok","クラウドとつながっています"); }
+            else setSyncStatus("off","オフラインです（端末に保存します）");
+          });
+        }catch(e){}
+        attachCloud(familyCode);
+        setSyncStatus("busy","クラウドと同期しています…");
+      }catch(e){
+        cloudReady = false;
+        setSyncStatus("off","端末保存モード（クラウド未接続）");
+      }
+    }
+    function joinWithCode(rawCode, msgEl){
+      var code = normalizeCode(rawCode);
+      if (code.length<8){ if (msgEl){ msgEl.textContent = "家族コードが短すぎます。全体を入力してください。"; msgEl.style.color = "var(--bad)"; } return; }
+      if (!db){ if (msgEl){ msgEl.textContent = "いまクラウドに接続できないため、コードでの読み込みができません。接続できる場所で試してください。"; msgEl.style.color = "var(--bad)"; } return; }
+      if (msgEl){ msgEl.textContent = "クラウドを確認しています…"; msgEl.style.color = "var(--ink-soft)"; }
+      db.ref("grammar-saves/"+code+"/state").once("value").then(function(snap){
+        var val = snap.val();
+        if (!val){ if (msgEl){ msgEl.textContent = "その家族コードの文法版の記録は、クラウドにまだありません。コードを確認してください。"; msgEl.style.color = "var(--bad)"; } return; }
+        familyCode = code; renderFamilyCode();
+        localUpdatedAt = 0; lastUploadedAt = Number(val.updatedAt)||0;
+        attachCloud(familyCode);
+        var ok = applyCloudData(val);
+        persistLocal();
+        if (ok){ if (msgEl){ msgEl.textContent = "読み込みました！家族と同じ続きから遊べます。"; msgEl.style.color = "var(--good)"; } enterApp(); }
+        else if (msgEl){ msgEl.textContent = "クラウドの記録を確認しました（この端末の方が新しいため、そのまま使います）。"; msgEl.style.color = "var(--ink-soft)"; }
+      }).catch(function(){
+        if (msgEl){ msgEl.textContent = "クラウドに接続できませんでした。通信環境を確認して、もう一度試してください。"; msgEl.style.color = "var(--bad)"; }
+      });
+    }
+
+    /* ---------- イベント ---------- */
+    $("navHome").addEventListener("click", function(){ show("home"); renderHome(); });
+    $("navShop").addEventListener("click", function(){ show("shop"); renderShop(); });
+    $("navCloset").addEventListener("click", function(){ show("closet"); renderCloset(); });
+    $("navChars").addEventListener("click", function(){ show("chars"); renderChars(); });
+    $("navRecord").addEventListener("click", function(){ show("record"); renderRecord(); });
+    $("setupStartBtn").addEventListener("click", createProfile);
+    $("setupBackBtn").addEventListener("click", function(){ if (profiles.length) enterApp(); });
+    $("homeNewProfileBtn").addEventListener("click", showSetup);
+    $("recordNewProfileBtn").addEventListener("click", showSetup);
+    $("joinSetupBtn").addEventListener("click", function(){ joinWithCode($("joinCodeSetup").value, $("joinSetupMsg")); });
+    $("joinCodeBtn").addEventListener("click", function(){ joinWithCode($("joinCodeInput").value, $("joinMsg")); });
+    $("importSetupBtn").addEventListener("click", function(){
+      var ok = importFrom($("importSetup").value, $("setupMsg"));
+      if (!ok) $("setupMsg").textContent = "コードが正しくありません。全体をコピーできているか確認してください。";
+    });
+    $("importBtn").addEventListener("click", function(){ importFrom($("importBox").value, $("importMsg")); });
+    $("exportBtn").addEventListener("click", function(){
+      $("exportBox").value = encodeState();
+      $("copyMsg").textContent = "コードを作りました。コピーして家族に送ってください。";
+    });
+    $("copyBackupBtn").addEventListener("click", function(){
+      var v = $("exportBox").value;
+      if (!v){ $("exportBox").value = encodeState(); v = $("exportBox").value; }
+      if (navigator.clipboard){ navigator.clipboard.writeText(v).then(function(){ $("copyMsg").textContent = "コピーしました！"; }); }
+      else { $("exportBox").select(); try{ document.execCommand("copy"); }catch(e){} $("copyMsg").textContent = "コピーしました！"; }
+    });
+    $("copyCodeBtn").addEventListener("click", function(){
+      var v = prettyCode(familyCode);
+      if (navigator.clipboard){ navigator.clipboard.writeText(v).then(function(){ $("codeMsg").textContent = "家族コードをコピーしました。家族の端末で入力してもらってください。"; }); }
+      else { $("codeMsg").textContent = "家族コード：" + v; }
+    });
+    $("syncNowBtn").addEventListener("click", function(){
+      if (!cloudReady){ setSyncStatus("off","クラウド未接続です（端末には保存済み）"); return; }
+      setSyncStatus("busy","クラウドと同期しています…");
+      if (profiles.length){ localUpdatedAt = Math.max(localUpdatedAt, Date.now()); persistLocal(); uploadToCloud(); }
+      if (cloudRef){ cloudRef.once("value").then(function(snap){ var val = snap.val(); if (val && Number(val.updatedAt)!==lastUploadedAt) applyCloudData(val); }); }
+    });
+    window.addEventListener("online", function(){ if (cloudReady && profiles.length) uploadToCloud(); });
+    window.addEventListener("offline", function(){ setSyncStatus("off","オフラインです（端末に保存します）"); });
+    $("lessonBack").addEventListener("click", function(){ show("home"); renderHome(); });
+    $("slidePrev").addEventListener("click", function(){ if (cur.slide>0){ cur.slide--; renderSlide(); } });
+    $("slideNext").addEventListener("click", function(){ if (cur.slide<cur.topic.slides.length-1){ cur.slide++; renderSlide(); } });
+    $("slideToQuiz").addEventListener("click", startQuiz);
+    $("quizBack").addEventListener("click", function(){ show("home"); renderHome(); });
+    $("qNext").addEventListener("click", nextQuestion);
+    $("resRetry").addEventListener("click", function(){ openLesson(cur.topic.id); });
+    $("resHome").addEventListener("click", function(){ show("home"); renderHome(); maybeLevelUp(); });
+    $("lvClose").addEventListener("click", function(){ $("lvOverlay").classList.remove("show"); });
+
+    show("setup");
+    initCloud();
+    </script>
+  </body>
+</html>
