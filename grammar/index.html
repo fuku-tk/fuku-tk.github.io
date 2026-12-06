@@ -1709,7 +1709,11 @@
     }
 
     /* ================= Firebase クラウド同期（家族コード方式） ================= */
-    /* 普通の English Island と同じプロジェクト。保存先は grammar-saves/ 以下で文法版専用 */
+    /* 普通の English Island と同じプロジェクト。
+       注意：このプロジェクトのデータベースルールで読み書きできるのは saves/ 以下だけ。
+       以前使っていた grammar-saves/ はルール対象外で書き込みが拒否され（Permission denied）、
+       「クラウドに送れませんでした」になっていた。文法版は saves/<家族コード>/grammar-state に
+       保存する（通常版の saves/<家族コード>/state とは別ノードなので記録は混ざらない）。 */
     var firebaseConfig = {
       apiKey: "AIzaSyAcYel7IdVQXrBu2f-tAQ6YLxruunwsS4k",
       authDomain: "english-island-5.firebaseapp.com",
@@ -1725,6 +1729,8 @@
     var lastUploadedAt = 0;
     var db = null, cloudRef = null, cloudReady = false, applyingRemote = false;
     var saveTimer = null;
+    var uploadRetries = 0, uploadRetryTimer = null;
+    function cloudPath(code){ return "saves/" + code + "/grammar-state"; }
 
     function genFamilyCode(){
       var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", out = "";
@@ -1784,11 +1790,24 @@
       if (!cloudReady || !cloudRef || !profiles.length) return;
       var ts = localUpdatedAt;
       var payload = { v:1, profiles:profiles, activeProfile:activeProfile, updatedAt:ts };
-      lastUploadedAt = ts;
       cloudRef.set(payload).then(function(){
+        lastUploadedAt = ts;
+        uploadRetries = 0;
         if (localUpdatedAt===ts) setSyncStatus("ok","クラウドに保存しました " + new Date(ts).toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"}));
-      }).catch(function(){
-        setSyncStatus("off","クラウドに送れませんでした（端末には保存済み）");
+        else if (profiles.length) uploadToCloud();
+      }).catch(function(err){
+        /* 失敗したら「送信済み」扱いにせず、間隔をあけて最大3回まで自動で再送する。
+           それでも届かなければ、再接続時（.info/connected・onlineイベント）にも再送される。 */
+        if (window.console && console.warn) console.warn("cloud upload failed", err && (err.code || err.message) || err);
+        if (uploadRetries < 3){
+          uploadRetries++;
+          setSyncStatus("busy","クラウドに送れませんでした。再送しています…（" + uploadRetries + "/3）");
+          if (uploadRetryTimer) clearTimeout(uploadRetryTimer);
+          uploadRetryTimer = setTimeout(uploadToCloud, 2500 * uploadRetries);
+        } else {
+          uploadRetries = 0;
+          setSyncStatus("off","クラウドに送れませんでした（端末には保存済み）");
+        }
       });
     }
     function applyCloudData(payload){
@@ -1812,7 +1831,7 @@
     function attachCloud(code){
       if (cloudRef){ try{ cloudRef.off(); }catch(e){} cloudRef = null; }
       if (!db) return;
-      cloudRef = db.ref("grammar-saves/"+code+"/state");
+      cloudRef = db.ref(cloudPath(code));
       cloudRef.on("value", function(snap){
         var val = snap.val();
         if (!val){
@@ -1853,7 +1872,7 @@
       if (code.length<8){ if (msgEl){ msgEl.textContent = "家族コードが短すぎます。全体を入力してください。"; msgEl.style.color = "var(--bad)"; } return; }
       if (!db){ if (msgEl){ msgEl.textContent = "いまクラウドに接続できないため、コードでの読み込みができません。接続できる場所で試してください。"; msgEl.style.color = "var(--bad)"; } return; }
       if (msgEl){ msgEl.textContent = "クラウドを確認しています…"; msgEl.style.color = "var(--ink-soft)"; }
-      db.ref("grammar-saves/"+code+"/state").once("value").then(function(snap){
+      db.ref(cloudPath(code)).once("value").then(function(snap){
         var val = snap.val();
         if (!val){ if (msgEl){ msgEl.textContent = "その家族コードの文法版の記録は、クラウドにまだありません。コードを確認してください。"; msgEl.style.color = "var(--bad)"; } return; }
         familyCode = code; renderFamilyCode();
