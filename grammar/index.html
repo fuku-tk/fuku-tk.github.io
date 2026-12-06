@@ -382,6 +382,14 @@
           </div>
         </div>
 
+        <div class="card" style="border-color:var(--gold);background:var(--gold-soft);">
+          <h3>🏆 文法ミックス ちょうせん問題（全10問）</h3>
+          <p style="font-weight:700;margin:0;font-size:.92rem;line-height:1.7;">5級〜準2級の いろんな分野から、ランダムで 10問 出るよ。スライド解説なしの 実力テスト形式で、前に出た問題は なるべく出ないようになっているよ。何度でも ちょうせんできるよ！</p>
+          <div class="btnrow">
+            <button class="btn primary grow" id="challengeBtn" type="button">🏆 ちょうせん スタート！</button>
+          </div>
+        </div>
+
         <h2 class="sec-title">📚 まなぶ きゅう を えらんでね</h2>
         <div class="grades" id="gradeTabs"></div>
         <div class="topics" id="topicList"></div>
@@ -1164,6 +1172,7 @@
       return {
         playerName:"", char:"momi", xp:0, coins:0, grade:"g5",
         cleared:{},           /* topicId -> stars(1..3) */
+        chSeen:[],            /* ちょうせん問題で 出た問題キー（topicId:番号）。同じ問題が 続けて 出ないように 記録 */
         owned:{},             /* itemId -> true */
         equip:{ head:null, face:null, neck:null, aura:null },
         total:0, firstTry:0,  /* 解いた問題数／最初から正解した数 */
@@ -1176,7 +1185,7 @@
     var S = defaultProfile();
     /* プロフィール作成フォーム用の一時選択 */
     var newGrade = "g5", newChar = "momi";
-    var cur = { topic:null, slide:0, q:0, firstTry:0, solved:0, mistakes:0, gainedXp:0, gainedCoins:0, answered:false, wrongOnce:false };
+    var cur = { topic:null, slide:0, q:0, firstTry:0, solved:0, mistakes:0, gainedXp:0, gainedCoins:0, answered:false, wrongOnce:false, mode:"topic", questions:null };
 
     function $(id){ return document.getElementById(id); }
     function curChar(){ for (var i=0;i<CHARS.length;i++) if (CHARS[i].id===S.char) return CHARS[i]; return CHARS[0]; }
@@ -1328,14 +1337,80 @@
 
     /* ---------- クイズ ---------- */
     function startQuiz(){
+      cur.mode = "topic";
+      cur.questions = cur.topic.quiz;
       cur.q = 0; cur.firstTry = 0; cur.solved = 0; cur.mistakes = 0;
       cur.gainedXp = 0; cur.gainedCoins = 0;
       show("quiz"); renderQuestion();
     }
+    function shuffleArr(a){
+      for (var i=a.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+      return a;
+    }
+    /* ちょうせん問題：全級・全トピックの問題プールから 10問を ランダムに選ぶ。
+       ・1つのトピックからは 原則1問ずつ（いろんな分野が まざるように）
+       ・前に出た問題（S.chSeen にある問題）は なるべく避ける。同じ分野でも 違う問題が 出るようにする
+       ・選択肢の並びも シャッフルする */
+    function pickChallengeQuestions(){
+      var seen = {};
+      if (Array.isArray(S.chSeen)) for (var si=0; si<S.chSeen.length; si++) seen[S.chSeen[si]] = true;
+      var groups = [];
+      for (var gi=0; gi<GRADES.length; gi++){
+        var list = TOPICS[GRADES[gi].id];
+        for (var ti=0; ti<list.length; ti++) groups.push({ grade:GRADES[gi].label, topic:list[ti] });
+      }
+      shuffleArr(groups);
+      var picked = [], used = {};
+      function makeQ(g, qi){
+        var src = g.topic.quiz[qi];
+        var order = []; for (var oi=0; oi<src.c.length; oi++) order.push(oi);
+        shuffleArr(order);
+        var c = [], a = 0;
+        for (var ci=0; ci<order.length; ci++){ c.push(src.c[order[ci]]); if (order[ci]===src.a) a = ci; }
+        return { q:src.q, jp:src.jp, c:c, a:a, w:src.w, tag:g.grade+" ・ "+g.topic.t, key:g.topic.id+":"+qi };
+      }
+      function pass(allowSeen){
+        var added = 0;
+        for (var g=0; g<groups.length && picked.length<10; g++){
+          var t = groups[g].topic, cand = [];
+          for (var qi=0; qi<t.quiz.length; qi++){
+            var key = t.id+":"+qi;
+            if (used[key]) continue;
+            if (!allowSeen && seen[key]) continue;
+            cand.push(qi);
+          }
+          if (!cand.length) continue;
+          var pick = cand[Math.floor(Math.random()*cand.length)];
+          used[t.id+":"+pick] = true;
+          picked.push(makeQ(groups[g], pick));
+          added++;
+        }
+        return added;
+      }
+      pass(false);                 /* まず「まだ出ていない問題」だけで 10問 */
+      while (picked.length<10 && pass(true)>0){}  /* 足りなければ 出たことのある問題も使う */
+      return picked;
+    }
+    function startChallenge(){
+      cur.mode = "challenge"; cur.topic = null;
+      cur.questions = pickChallengeQuestions();
+      /* 出た問題を 記録して、つぎの ちょうせんで なるべく 違う問題が 出るようにする */
+      if (!Array.isArray(S.chSeen)) S.chSeen = [];
+      for (var i=0; i<cur.questions.length; i++) S.chSeen.push(cur.questions[i].key);
+      if (S.chSeen.length>80) S.chSeen = S.chSeen.slice(S.chSeen.length-80);
+      cur.q = 0; cur.firstTry = 0; cur.solved = 0; cur.mistakes = 0;
+      cur.gainedXp = 0; cur.gainedCoins = 0;
+      saveProgress();
+      show("quiz"); renderQuestion();
+    }
     function renderQuestion(){
-      var t = cur.topic, q = t.quiz[cur.q];
+      var q = cur.questions[cur.q];
       cur.answered = false; cur.wrongOnce = false;
-      $("quizProg").textContent = t.t+" ・ もんだい "+(cur.q+1)+" / "+t.quiz.length;
+      if (cur.mode==="challenge"){
+        $("quizProg").textContent = "🏆 ちょうせん問題 ・ もんだい "+(cur.q+1)+" / "+cur.questions.length+"（"+q.tag+"）";
+      } else {
+        $("quizProg").textContent = cur.topic.t+" ・ もんだい "+(cur.q+1)+" / "+cur.questions.length;
+      }
       $("qText").innerHTML = q.q.replace("___", '<span class="blank">?</span>');
       $("qJp").textContent = q.jp;
       var html = "";
@@ -1363,7 +1438,7 @@
     var pendingLevelUp = 0;
     function answer(i, btn){
       if (cur.answered) return;
-      var q = cur.topic.quiz[cur.q], fb = $("qFeedback");
+      var q = cur.questions[cur.q], fb = $("qFeedback");
       if (i === q.a){
         cur.answered = true; cur.solved++;
         S.total = (S.total||0) + 1;
@@ -1376,9 +1451,23 @@
         gain(xp, coins);
         sndOK();
         fb.className = "feedback show ok";
-        fb.innerHTML = "⭕ <b>せいかい！</b> "+q.w
-          + '<div class="gain">＋'+xp+' XP ・ ＋'+coins+' コイン</div>';
-        $("qNext").textContent = (cur.q === cur.topic.quiz.length-1) ? "けっかを みる →" : "つぎの もんだいへ →";
+        fb.innerHTML = (cur.mode==="challenge")
+          ? "⭕ <b>せいかい！</b>" + '<div class="gain">＋'+xp+' XP ・ ＋'+coins+' コイン</div>'
+          : "⭕ <b>せいかい！</b> "+q.w + '<div class="gain">＋'+xp+' XP ・ ＋'+coins+' コイン</div>';
+        $("qNext").textContent = (cur.q === cur.questions.length-1) ? "けっかを みる →" : "つぎの もんだいへ →";
+        $("qNext").classList.remove("hidden");
+      } else if (cur.mode==="challenge"){
+        /* ちょうせん問題は 1問につき 回答は1回だけ。解説は出さず、正解の選択肢だけ示して 次へ進む */
+        cur.answered = true; cur.mistakes++;
+        S.total = (S.total||0) + 1;
+        btn.classList.add("wrong");
+        var all2 = $("qChoices").querySelectorAll("button");
+        for (var k=0;k<all2.length;k++){ all2[k].disabled = true; if (k===q.a) all2[k].classList.add("right"); }
+        saveProgress();
+        sndNG();
+        fb.className = "feedback show ng";
+        fb.innerHTML = "❌ <b>ざんねん！</b> こたえは みどりの せんたくし だよ。";
+        $("qNext").textContent = (cur.q === cur.questions.length-1) ? "けっかを みる →" : "つぎの もんだいへ →";
         $("qNext").classList.remove("hidden");
       } else {
         cur.wrongOnce = true; cur.mistakes++;
@@ -1389,10 +1478,27 @@
       }
     }
     function nextQuestion(){
-      if (cur.q < cur.topic.quiz.length - 1){ cur.q++; renderQuestion(); }
+      if (cur.q < cur.questions.length - 1){ cur.q++; renderQuestion(); }
       else finishQuiz();
     }
     function finishQuiz(){
+      if (cur.mode==="challenge"){
+        var score = cur.firstTry, n = cur.questions.length;
+        var cstars = (score>=9) ? 3 : (score>=6) ? 2 : 1;
+        if (!Array.isArray(S.history)) S.history = [];
+        S.history.unshift({ date:new Date().toISOString(), topic:"challenge", grade:"mix", stars:cstars, firstTry:score, total:n });
+        if (S.history.length > 100) S.history.length = 100;
+        saveProgress();
+        $("resStars").innerHTML = starsStr(cstars);
+        $("resText").innerHTML = "🏆 ちょうせん問題： <b>"+score+" / "+n+" もん</b> せいかい！<br>"
+          + (score>=9 ? "すごい！ 文法マスターに ちかいよ！" : (score>=6 ? "よく がんばったね！ まちがえた 分野は スライドで ふくしゅうしよう。" : "おつかれさま！ まちがえた 分野の スライドを 見てから、もういちど ちょうせんしよう。"))
+          + "<br>ゲット： <span style='color:#b97b00'>＋"+cur.gainedXp+" XP ・ ＋"+cur.gainedCoins+" コイン</span>";
+        show("result");
+        renderStatus(); renderHome();
+        confetti(); sndOK();
+        maybeLevelUp();
+        return;
+      }
       var t = cur.topic;
       var stars = (cur.firstTry>=5) ? 3 : (cur.firstTry>=3) ? 2 : 1;
       if (!S.cleared[t.id] || S.cleared[t.id] < stars) S.cleared[t.id] = stars;
@@ -1535,6 +1641,14 @@
           var it = itemById(ns.equip[slots[i]]);
           if (it && it.slot===slots[i] && clean.owned[it.id]) clean.equip[slots[i]] = it.id;
         }
+      }
+      if (Array.isArray(ns.chSeen)){
+        var validKey = {};
+        for (i=0;i<ids.length;i++){
+          var tp = findTopic(ids[i]);
+          if (tp) for (j=0;j<tp.quiz.length;j++) validKey[ids[i]+":"+j] = true;
+        }
+        clean.chSeen = ns.chSeen.filter(function(k){ return typeof k==="string" && validKey[k]; }).slice(-80);
       }
       if (Array.isArray(ns.history)){
         clean.history = ns.history.filter(function(h){ return h && typeof h==="object"; }).slice(0,100);
@@ -1946,7 +2060,8 @@
     $("slideToQuiz").addEventListener("click", startQuiz);
     $("quizBack").addEventListener("click", function(){ show("home"); renderHome(); });
     $("qNext").addEventListener("click", nextQuestion);
-    $("resRetry").addEventListener("click", function(){ openLesson(cur.topic.id); });
+    $("resRetry").addEventListener("click", function(){ if (cur.mode==="challenge"){ startChallenge(); } else { openLesson(cur.topic.id); } });
+    $("challengeBtn").addEventListener("click", startChallenge);
     $("resHome").addEventListener("click", function(){ show("home"); renderHome(); maybeLevelUp(); });
     $("lvClose").addEventListener("click", function(){ $("lvOverlay").classList.remove("show"); });
 
