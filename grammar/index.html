@@ -384,7 +384,10 @@
 
         <div class="card" style="border-color:var(--gold);background:var(--gold-soft);">
           <h3>🏆 文法ミックス ちょうせん問題（全10問）</h3>
-          <p style="font-weight:700;margin:0;font-size:.92rem;line-height:1.7;">5級〜準2級の いろんな分野から、ランダムで 10問 出るよ。スライド解説なしの 実力テスト形式で、前に出た問題は なるべく出ないようになっているよ。何度でも ちょうせんできるよ！</p>
+          <p style="font-weight:700;margin:0;font-size:.92rem;line-height:1.7;">まず 級を えらんでね。えらんだ級の 中からだけ、いろんな分野の もんだいが ランダムで 10問 出るよ。ほかの級の もんだいは 出ないよ。スライド解説なしの 実力テスト形式で、前に出た問題は なるべく出ないようになっているよ。何度でも ちょうせんできるよ！</p>
+          <p style="font-weight:800;margin:14px 0 6px;">① ちょうせんする 級を えらんでね</p>
+          <div class="grades" id="challengeGradeTabs"></div>
+          <p id="challengeGradeNote" style="font-weight:700;color:var(--ink-soft);margin:8px 0 0;font-size:.88rem;line-height:1.6;"></p>
           <div class="btnrow">
             <button class="btn primary grow" id="challengeBtn" type="button">🏆 ちょうせん スタート！</button>
           </div>
@@ -1185,7 +1188,9 @@
     var S = defaultProfile();
     /* プロフィール作成フォーム用の一時選択 */
     var newGrade = "g5", newChar = "momi";
-    var cur = { topic:null, slide:0, q:0, firstTry:0, solved:0, mistakes:0, gainedXp:0, gainedCoins:0, answered:false, wrongOnce:false, mode:"topic", questions:null };
+    var cur = { topic:null, slide:0, q:0, firstTry:0, solved:0, mistakes:0, gainedXp:0, gainedCoins:0, answered:false, wrongOnce:false, mode:"topic", questions:null, challengeGrade:"g5" };
+    /* ちょうせん問題で えらんでいる級（まなぶ級とは 別に えらべる。初期値は プロフィールの級） */
+    var challengeGrade = "g5";
 
     function $(id){ return document.getElementById(id); }
     function curChar(){ for (var i=0;i<CHARS.length;i++) if (CHARS[i].id===S.char) return CHARS[i]; return CHARS[0]; }
@@ -1271,7 +1276,33 @@
         : "レベル"+(L+1)+"まで あと "+(XP_NEED[L]-S.xp)+" XP ・ レベルが あがると "+ch.name+" の 色と かざりが かわるよ";
       renderStatus();
       renderGrades(); renderTopics();
+      renderChallengeGrades();
       renderProfileLists();
+    }
+    function gradeLabelById(id){ for (var i=0;i<GRADES.length;i++) if (GRADES[i].id===id) return GRADES[i].label; return "5級"; }
+    function renderChallengeGrades(){
+      var box = $("challengeGradeTabs"); if (!box) return;
+      /* プロフィールの級が まだ ちょうせん級に 反映されていない 初回は 同期する */
+      if (!renderChallengeGrades._touched) challengeGrade = S.grade || "g5";
+      var html = "";
+      for (var i=0;i<GRADES.length;i++){
+        html += '<button type="button" class="gtab'+(challengeGrade===GRADES[i].id?" on":"")+'" data-cgrade="'+GRADES[i].id+'">英検 '+GRADES[i].label+'</button>';
+      }
+      box.innerHTML = html;
+      var btns = box.querySelectorAll("button");
+      for (var j=0;j<btns.length;j++){
+        btns[j].addEventListener("click", function(){
+          challengeGrade = this.getAttribute("data-cgrade");
+          renderChallengeGrades._touched = true;
+          renderChallengeGrades();
+        });
+      }
+      var list = TOPICS[challengeGrade] || [];
+      var totalQ = 0; for (var k=0;k<list.length;k++) totalQ += list[k].quiz.length;
+      var note = $("challengeGradeNote");
+      if (note) note.textContent = "英検"+gradeLabelById(challengeGrade)+" の "+list.length+"分野・全"+totalQ+"問 の中から ランダムで 10問 出るよ（ほかの級は 出ないよ）。";
+      var cb = $("challengeBtn");
+      if (cb) cb.textContent = "🏆 "+gradeLabelById(challengeGrade)+"で ちょうせん スタート！";
     }
     function renderGrades(){
       var html = "";
@@ -1282,7 +1313,10 @@
       var btns = $("gradeTabs").querySelectorAll("button");
       for (var j=0;j<btns.length;j++){
         btns[j].addEventListener("click", function(){
-          S.grade = this.getAttribute("data-grade"); renderGrades(); renderTopics(); saveProgress();
+          S.grade = this.getAttribute("data-grade");
+          /* まなぶ級を かえたら、ちょうせん級の 初期選択も それに 合わせる（ちょうせん側で 選び直せば そちらが 優先） */
+          if (!renderChallengeGrades._touched) challengeGrade = S.grade;
+          renderGrades(); renderTopics(); renderChallengeGrades(); saveProgress();
         });
       }
     }
@@ -1347,18 +1381,19 @@
       for (var i=a.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
       return a;
     }
-    /* ちょうせん問題：全級・全トピックの問題プールから 10問を ランダムに選ぶ。
-       ・1つのトピックからは 原則1問ずつ（いろんな分野が まざるように）
+    /* ちょうせん問題：えらんだ級の トピックだけから 10問を ランダムに選ぶ（ほかの級は 出ない）。
+       ・1つのトピックからは 原則1問ずつ（いろんな分野が まざるように）。級内の分野が 10未満なので、
+         1周したら 同じ分野から 別の問題を 出して 10問に する
        ・前に出た問題（S.chSeen にある問題）は なるべく避ける。同じ分野でも 違う問題が 出るようにする
        ・選択肢の並びも シャッフルする */
-    function pickChallengeQuestions(){
+    function pickChallengeQuestions(gradeId){
+      var gid = gradeId || challengeGrade || S.grade || "g5";
+      var glabel = gradeLabelById(gid);
       var seen = {};
       if (Array.isArray(S.chSeen)) for (var si=0; si<S.chSeen.length; si++) seen[S.chSeen[si]] = true;
       var groups = [];
-      for (var gi=0; gi<GRADES.length; gi++){
-        var list = TOPICS[GRADES[gi].id];
-        for (var ti=0; ti<list.length; ti++) groups.push({ grade:GRADES[gi].label, topic:list[ti] });
-      }
+      var list = TOPICS[gid] || [];
+      for (var ti=0; ti<list.length; ti++) groups.push({ grade:glabel, topic:list[ti] });
       shuffleArr(groups);
       var picked = [], used = {};
       function makeQ(g, qi){
@@ -1391,9 +1426,13 @@
       while (picked.length<10 && pass(true)>0){}  /* 足りなければ 出たことのある問題も使う */
       return picked;
     }
-    function startChallenge(){
+    function startChallenge(gradeId){
+      var gid = gradeId || challengeGrade || S.grade || "g5";
+      /* 有効な級でなければ プロフィールの級に もどす */
+      if (!TOPICS[gid]) gid = S.grade || "g5";
+      challengeGrade = gid; cur.challengeGrade = gid;
       cur.mode = "challenge"; cur.topic = null;
-      cur.questions = pickChallengeQuestions();
+      cur.questions = pickChallengeQuestions(gid);
       /* 出た問題を 記録して、つぎの ちょうせんで なるべく 違う問題が 出るようにする */
       if (!Array.isArray(S.chSeen)) S.chSeen = [];
       for (var i=0; i<cur.questions.length; i++) S.chSeen.push(cur.questions[i].key);
@@ -1485,14 +1524,18 @@
       if (cur.mode==="challenge"){
         var score = cur.firstTry, n = cur.questions.length;
         var cstars = (score>=9) ? 3 : (score>=6) ? 2 : 1;
+        var cgrade = cur.challengeGrade || challengeGrade || S.grade || "g5";
+        var clabel = gradeLabelById(cgrade);
         if (!Array.isArray(S.history)) S.history = [];
-        S.history.unshift({ date:new Date().toISOString(), topic:"challenge", grade:"mix", stars:cstars, firstTry:score, total:n });
+        S.history.unshift({ date:new Date().toISOString(), topic:"challenge", grade:cgrade, stars:cstars, firstTry:score, total:n });
         if (S.history.length > 100) S.history.length = 100;
         saveProgress();
         $("resStars").innerHTML = starsStr(cstars);
-        $("resText").innerHTML = "🏆 ちょうせん問題： <b>"+score+" / "+n+" もん</b> せいかい！<br>"
+        $("resText").innerHTML = "🏆 "+clabel+" ちょうせん問題： <b>"+score+" / "+n+" もん</b> せいかい！<br>"
           + (score>=9 ? "すごい！ 文法マスターに ちかいよ！" : (score>=6 ? "よく がんばったね！ まちがえた 分野は スライドで ふくしゅうしよう。" : "おつかれさま！ まちがえた 分野の スライドを 見てから、もういちど ちょうせんしよう。"))
           + "<br>ゲット： <span style='color:#b97b00'>＋"+cur.gainedXp+" XP ・ ＋"+cur.gainedCoins+" コイン</span>";
+        $("resRetry").textContent = "もういちど（"+clabel+"）";
+        $("resHome").textContent = "ホームへ もどる";
         show("result");
         renderStatus(); renderHome();
         confetti(); sndOK();
@@ -1509,6 +1552,8 @@
       $("resStars").innerHTML = starsStr(stars);
       $("resText").innerHTML = "はじめから せいかいは "+cur.firstTry+" / "+t.quiz.length+" もん<br>"
         + "ゲット： <span style='color:#b97b00'>＋"+cur.gainedXp+" XP ・ ＋"+cur.gainedCoins+" コイン</span>";
+      $("resRetry").textContent = "もういちど";
+      $("resHome").textContent = "トピック いちらんへ";
       show("result");
       renderStatus(); renderHome();
       confetti(); sndOK();
@@ -1710,6 +1755,8 @@
       if (i<0 || i>=profiles.length) return;
       activeProfile = i; S = profiles[i];
       newGrade = S.grade || "g5";
+      challengeGrade = S.grade || "g5"; cur.challengeGrade = challengeGrade;
+      if (typeof renderChallengeGrades === "function") renderChallengeGrades._touched = false;
       saveProgress();
       enterApp();
     }
@@ -1771,6 +1818,8 @@
       if (!name){ msg.textContent = "なまえを 入れてね。"; return; }
       var np = defaultProfile();
       np.playerName = name; np.char = newChar; np.grade = newGrade || "g5";
+      challengeGrade = np.grade; cur.challengeGrade = challengeGrade;
+      if (typeof renderChallengeGrades === "function") renderChallengeGrades._touched = false;
       profiles.push(np); activeProfile = profiles.length-1; S = np;
       $("setupNameInput").value = ""; msg.textContent = "";
       saveProgress();
@@ -2060,8 +2109,8 @@
     $("slideToQuiz").addEventListener("click", startQuiz);
     $("quizBack").addEventListener("click", function(){ show("home"); renderHome(); });
     $("qNext").addEventListener("click", nextQuestion);
-    $("resRetry").addEventListener("click", function(){ if (cur.mode==="challenge"){ startChallenge(); } else { openLesson(cur.topic.id); } });
-    $("challengeBtn").addEventListener("click", startChallenge);
+    $("resRetry").addEventListener("click", function(){ if (cur.mode==="challenge"){ startChallenge(cur.challengeGrade || challengeGrade); } else { openLesson(cur.topic.id); } });
+    $("challengeBtn").addEventListener("click", function(){ startChallenge(challengeGrade); });
     $("resHome").addEventListener("click", function(){ show("home"); renderHome(); maybeLevelUp(); });
     $("lvClose").addEventListener("click", function(){ $("lvOverlay").classList.remove("show"); });
 
